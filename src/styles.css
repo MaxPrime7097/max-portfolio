@@ -42,6 +42,18 @@
   --color-flowdar-text: #6699e0;   /* texte sur fond sombre (#0b0c0e) — ratio ≥ 4.5:1 */
   --color-flowdar-wash: rgba(34, 87, 179, 0.07);
 
+  /* Sphera */
+  --color-sphera: #22C55E;         /* vert Sphera — fills/borders only */
+  --color-sphera-bright: #4ade80;
+  --color-sphera-text: #4ade80;    /* texte sur fond sombre (#0b0c0e) — ratio ≥ 4.5:1 */
+  --color-sphera-wash: rgba(34, 197, 94, 0.07);
+
+  /* Certeo (Orange Digital Center charter) */
+  --color-certeo: #ff7900;         /* ODC orange — fills/borders */
+  --color-certeo-bright: #ff9433;
+  --color-certeo-text: #ff9433;    /* texte sur fond sombre (#0b0c0e) — ratio ≥ 4.5:1 */
+  --color-certeo-wash: rgba(255, 121, 0, 0.08);
+
   /* Ambient wash painted behind the page while a project section is in view.
      Deeper and far more transparent than the accent itself. */
   --color-campus-wash: rgba(255, 152, 0, 0.07);
@@ -114,6 +126,8 @@
     --color-agriguard-wash: rgba(53, 122, 54, 0.10);
     --color-noah-wash:      rgba(15, 61, 43, 0.08);
     --color-flowdar-wash:   rgba(34, 87, 179, 0.07);
+    --color-sphera-wash:    rgba(34, 197, 94, 0.06);
+    --color-certeo-wash:    rgba(255, 121, 0, 0.07);
   }
 
   html.light body {
@@ -255,6 +269,17 @@ html.light [style*="background: linear-gradient"] {
 /* Bordure header transparent → légère en light */
 html.light header.border-transparent {
   border-bottom-color: rgba(26, 22, 18, 0.08) !important;
+}
+
+/* Badges sémantiques (Learning, Diff, Proof-of-Execution) — contraste renforcé en light mode */
+html.light .text-green-400 {
+  color: #15803d !important;
+}
+html.light .text-red-400 {
+  color: #b91c1c !important;
+}
+html.light .text-sky-400 {
+  color: #0369a1 !important;
 }
 
 /* ---------------------------------------------------------------------------

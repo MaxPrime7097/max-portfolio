@@ -8,8 +8,10 @@ import {
   Eye, Star, Clock, Brain, Lock, TrendingUp,
   Leaf, CloudRain, LayoutDashboard, MessageCircle, Database, AlertTriangle,
   Rocket, FlaskConical, Microscope, Globe, Handshake, Bell,
-  Code2, Layers, Server, Zap, ChevronRight, ArrowRight, ArrowLeft, ArrowDown, ArrowUp,
-  Hexagon, Sparkles, Github, Linkedin, Instagram, Sun, Moon, Check,
+  Code2, Layers, Server, Zap, ChevronRight, ChevronLeft, ArrowRight, ArrowLeft, ArrowDown, ArrowUp,
+  Hexagon, Sparkles, Github, Linkedin, Instagram, Sun, Moon, Check, Target, ClipboardList,
+  GitBranch, GitCommitHorizontal, GitCompareArrows, History, QrCode, Headphones, CalendarClock,
+  Plus, Minus, X, Maximize2, RotateCcw, Award, Briefcase, GraduationCap, MapPin,
 } from 'lucide-angular';
 
 import { routes } from './app.routes';
@@ -27,8 +29,10 @@ export const appConfig: ApplicationConfig = {
         Eye, Star, Clock, Brain, Lock, TrendingUp,
         Leaf, CloudRain, LayoutDashboard, MessageCircle, Database, AlertTriangle,
         Rocket, FlaskConical, Microscope, Globe, Handshake, Bell,
-        Code2, Layers, Server, Zap, ChevronRight, ArrowRight, ArrowLeft, ArrowDown, ArrowUp,
-        Hexagon, Sparkles, Github, Linkedin, Instagram, Sun, Moon, Check,
+        Code2, Layers, Server, Zap, ChevronRight, ChevronLeft, ArrowRight, ArrowLeft, ArrowDown, ArrowUp,
+        Hexagon, Sparkles, Github, Linkedin, Instagram, Sun, Moon, Check, Target, ClipboardList,
+        GitBranch, GitCommitHorizontal, GitCompareArrows, History, QrCode, Headphones, CalendarClock,
+        Plus, Minus, X, Maximize2, RotateCcw, Award, Briefcase, GraduationCap, MapPin,
       }),
     },
     provideRouter(
