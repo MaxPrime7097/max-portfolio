@@ -1,8 +1,10 @@
 <div appReveal class="grid grid-cols-1 gap-px border-b border-bone/10 bg-bone/10 sm:grid-cols-2">
-  @for (project of projects; track project.slug) {
+  @for (project of projects; track project.slug; let last = $last) {
+    @let latest = latestRelease(project);
     <a
       [routerLink]="['/projets', project.slug]"
       class="group relative flex min-h-[280px] flex-col justify-between overflow-hidden bg-ink p-7 no-underline transition-colors duration-300 wide:min-h-[320px] wide:p-10"
+      [class.sm:col-span-2]="projects.length % 2 === 1 && last"
       [style.--project-accent]="project.accent"
     >
       <!-- Screenshot background — subtle at rest, more visible on hover -->
@@ -26,14 +28,23 @@
         [style.background]="project.tint"
       ></div>
 
-      <!-- Top row : label + live badge -->
-      <div class="relative z-10 flex items-start justify-between">
+      <!-- Top row : label + release history badge -->
+      <div class="relative z-10 flex items-center justify-between gap-3">
         <span
           class="font-mono text-[11px] font-bold leading-none tracking-[0.1em] uppercase"
           [style.color]="project.accentText ?? project.accent"
         >
           {{ project.label }}
         </span>
+
+        @if (project.releases && project.releases.length > 1 && latest) {
+          <span
+            class="inline-flex items-center gap-1.5 rounded-[2px] border border-bone/15 bg-ink/70 px-2 py-1 font-mono text-[10px] font-semibold leading-none tracking-[0.06em] text-bone/75 backdrop-blur-sm"
+          >
+            <lucide-icon name="GitBranch" [size]="11" [style.color]="project.accentText ?? project.accent"></lucide-icon>
+            {{ latest.version }} · {{ project.releases.length }} versions
+          </span>
+        }
       </div>
 
       <!-- Middle : title + one-liner -->

@@ -1,0 +1,84 @@
+<section class="section-shell border-t border-bone/10">
+  <div class="mb-10 flex flex-col gap-2">
+    <p appReveal class="eyebrow m-0 tracking-[0.1em] text-accent uppercase">
+      Distinctions &amp; Engagements
+    </p>
+    <p appReveal [revealDelay]="80" class="m-0 max-w-[50ch] font-sans text-base leading-[1.6] font-medium text-bone/60">
+      Prix obtenus en compétitions tech et contributions à la communauté locale.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 wide:grid-cols-3">
+    @for (c of contributions; track c.title; let i = $index) {
+      <div
+        appReveal
+        [revealDelay]="i * 60"
+        class="group flex flex-col rounded-[2px] border border-bone/10 bg-ink p-7 transition-colors duration-200 hover:border-accent/30 hover:bg-accent/[0.03]"
+      >
+        <!-- Tag + période -->
+        <div class="mb-5 flex items-center justify-between gap-2">
+          <span class="inline-block rounded-[2px] bg-accent/10 px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.08em] text-accent uppercase">
+            {{ c.tag }}
+          </span>
+          <span class="font-mono text-[10px] font-semibold tracking-[0.06em] text-bone/35">
+            {{ c.period }}
+          </span>
+        </div>
+
+        <!-- Titre + rôle -->
+        <p class="m-0 mb-1.5 font-display text-[17px] font-bold leading-[1.2] text-bone">
+          {{ c.title }}
+        </p>
+        <p class="m-0 mb-4 font-mono text-[11px] font-semibold tracking-[0.05em] text-accent/70">
+          {{ c.role }}
+        </p>
+
+        <!-- Description -->
+        <p class="m-0 mb-6 flex-1 font-sans text-[13px] leading-[1.65] text-bone/55">
+          {{ c.context }}
+        </p>
+
+        <!-- Stack pills -->
+        @if (c.stack.length) {
+          <div class="mb-5 flex flex-wrap gap-1.5">
+            @for (tech of c.stack; track tech) {
+              <span class="rounded-[2px] border border-bone/10 px-2 py-0.5 font-mono text-[10px] font-medium text-bone/40">
+                {{ tech }}
+              </span>
+            }
+          </div>
+        }
+
+        <!-- Liens optionnels -->
+        @if (c.url || c.githubUrl) {
+          <div class="flex items-center gap-4 border-t border-bone/10 pt-4">
+            @if (c.url) {
+              <a
+                [href]="c.url"
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-1.5 font-sans text-[11px] font-bold tracking-[0.07em] text-bone/55 uppercase no-underline transition-colors duration-200 hover:text-bone"
+              >
+                <lucide-icon name="ArrowRight" [size]="11"></lucide-icon>
+                Voir le projet
+              </a>
+            }
+            @if (c.githubUrl) {
+              <a
+                [href]="c.githubUrl"
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-1.5 font-sans text-[11px] font-bold tracking-[0.07em] text-bone/55 uppercase no-underline transition-colors duration-200 hover:text-bone"
+              >
+                <lucide-icon name="Github" [size]="11"></lucide-icon>
+                Code
+              </a>
+            }
+          </div>
+        }
+
+      </div>
+    }
+  </div>
+
+</section>

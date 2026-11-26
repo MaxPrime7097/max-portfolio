@@ -42,8 +42,8 @@ import { CONTACT } from '../../data/projects';
         class="flex items-center gap-2.5 no-underline"
       >
         <img
-          src="/images/max-prime-logo.webp"
-          alt="Max Prime logo"
+          src="/images/mx-logo-flat.webp"
+          alt="MX logo"
           width="28"
           height="28"
           class="h-7 w-7 object-contain rounded-[2px]"
@@ -91,7 +91,7 @@ import { CONTACT } from '../../data/projects';
         <!-- CV — lien direct, pas une section -->
         <a
           [href]="contact.cvUrl"
-          download
+          [attr.download]="contact.cvFilename"
           class="rounded-[2px] border border-accent/40 px-3.5 py-2 font-sans text-[11px] font-bold leading-none tracking-[0.08em] text-accent uppercase no-underline transition-colors duration-200 hover:border-accent hover:bg-accent/10"
         >
           CV
@@ -173,7 +173,7 @@ import { CONTACT } from '../../data/projects';
         </button>
         <a
           [href]="contact.cvUrl"
-          download
+          [attr.download]="contact.cvFilename"
           (click)="closeMenu()"
           class="rounded-[2px] border border-accent/40 px-4 py-2.5 font-sans text-[12px] font-bold leading-none tracking-[0.08em] text-accent uppercase no-underline"
         >
@@ -215,10 +215,11 @@ export class SiteHeader {
   protected readonly activeId = this.tracker?.activeId ?? signal('');
 
   protected readonly navLinks = [
-    { id: 'a-propos', label: 'À propos',    index: '01', route: null },
-    { id: 'projets',  label: 'Projets',     index: '02', route: null },
-    { id: 'stack',    label: 'Compétences', index: '03', route: null },
-    { id: 'contact',  label: 'Contact',     index: '04', route: null },
+    { id: 'a-propos',   label: 'À propos',    index: '01', route: null },
+    { id: 'experience', label: 'Expérience',  index: '02', route: null },
+    { id: 'projets',    label: 'Projets',     index: '03', route: null },
+    { id: 'stack',      label: 'Compétences', index: '04', route: null },
+    { id: 'contact',    label: 'Contact',     index: '05', route: null },
   ];
 
   constructor() {

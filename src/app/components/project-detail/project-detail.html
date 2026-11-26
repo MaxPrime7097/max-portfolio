@@ -1,44 +1,126 @@
 <div>
-  @let p = project();
+  @let v = view();
 
-  @if (!p) {
-    <div class="mx-auto max-w-[1100px] px-6 py-[90px] wide:px-16">
-      <h1 class="section-title m-0 mb-4 text-bone">Projet introuvable</h1>
-      <p class="m-0 font-sans text-base leading-[1.6] text-bone/60">
-        Ce projet n'existe pas (ou plus). Retourne à l'accueil pour voir les projets disponibles.
+  @if (!v) {
+    <div class="mx-auto max-w-[1100px] px-6 py-[140px] wide:px-16">
+      <p class="eyebrow m-0 mb-4 uppercase tracking-[0.1em] text-bone/45">404 · Projet indisponible</p>
+      <h1 class="section-title m-0 mb-5 text-bone">Projet introuvable</h1>
+      <p class="m-0 mb-8 max-w-[48ch] font-sans text-base leading-[1.6] text-bone/60">
+        Ce projet n'est pas publié (ou n'est plus disponible). Retourne à l'accueil pour explorer les projets actifs.
       </p>
+      <a
+        routerLink="/"
+        class="inline-flex items-center gap-2 rounded-[2px] border border-bone/20 px-5 py-3 font-sans text-[12px] font-bold tracking-[0.08em] text-bone uppercase no-underline transition-colors hover:border-bone/50"
+      >
+        <lucide-icon name="ArrowLeft" [size]="13"></lucide-icon>
+        Retour à l'accueil
+      </a>
     </div>
   } @else {
+    @let p = v.project;
+    @let accentColor = p.accentText ?? p.accent;
+
+    <!-- ARCHIVE STICKY BANNER — visible uniquement lorsqu'on explore une ancienne version -->
+    @if (v.isArchive && v.activeRelease) {
+      <div
+        role="status"
+        class="sticky top-[57px] z-30 border-b border-dashed bg-ink/95 px-6 py-3 backdrop-blur-md wide:px-16"
+        [style.borderColor]="p.accent"
+      >
+        <div class="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span
+              class="inline-flex items-center gap-1.5 rounded-[2px] px-2 py-1 font-mono text-[10px] font-bold tracking-[0.08em] text-ink uppercase"
+              [style.background]="p.accent"
+            >
+              <lucide-icon name="History" [size]="11"></lucide-icon>
+              Archive · {{ v.activeRelease.version }}
+            </span>
+            <span class="font-mono text-[11px] text-bone/55">{{ v.activeRelease.period }}</span>
+            <span class="hidden font-sans text-[13px] text-bone/70 sm:inline">
+              — Vous consultez une version antérieure du projet.
+            </span>
+          </div>
+
+          <button
+            type="button"
+            (click)="jumpToLatest()"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-bone/25 bg-transparent px-3 py-1.5 font-mono text-[11px] font-semibold tracking-[0.05em] text-bone uppercase transition-colors hover:border-bone/60 hover:bg-bone/[0.06]"
+          >
+            <lucide-icon name="RotateCcw" [size]="11"></lucide-icon>
+            Revenir à {{ v.latestVersion }} (actuel)
+          </button>
+        </div>
+      </div>
+    }
 
     <!-- HERO -->
-    <section aria-label="Présentation du projet" class="relative flex min-h-screen flex-col justify-end overflow-hidden px-6 pb-16 pt-20 wide:px-16">
-      <div aria-hidden="true" class="fixed inset-0 z-0 pointer-events-none transition-[background] duration-700" [style.background]="p.tint"></div>
-      <div aria-hidden="true" class="hero-grain absolute inset-0 z-0 opacity-[0.12] pointer-events-none"></div>
+    <section
+      aria-label="Présentation du projet"
+      class="relative flex min-h-screen flex-col justify-end overflow-hidden px-6 pb-16 pt-28 wide:px-16"
+    >
+      <div
+        aria-hidden="true"
+        class="pointer-events-none fixed inset-0 z-0 transition-[background,opacity] duration-700"
+        [style.background]="p.tint"
+        [class.opacity-50]="v.isArchive"
+      ></div>
+      <div aria-hidden="true" class="hero-grain pointer-events-none absolute inset-0 z-0 opacity-[0.12]"></div>
 
       <!-- Back link — top left -->
-      <button type="button" (click)="goBack()" class="absolute top-20 left-6 wide:left-16 z-10 inline-flex items-center gap-1.5 cursor-pointer border-none bg-transparent p-0 font-mono text-[11px] text-bone/50 uppercase no-underline hover:text-bone transition-colors tracking-[0.08em]">
+      <button
+        type="button"
+        (click)="goBack()"
+        class="absolute top-20 left-6 z-10 inline-flex cursor-pointer items-center gap-1.5 border-none bg-transparent p-0 font-mono text-[11px] tracking-[0.08em] text-bone/50 uppercase no-underline transition-colors hover:text-bone wide:left-16"
+      >
         <lucide-icon name="ArrowLeft" [size]="12"></lucide-icon>
         Retour
       </button>
 
-      <div class="relative z-10 max-w-[1100px] mx-auto w-full">
-        <p class="eyebrow m-0 mb-6 uppercase tracking-[0.1em]" [style.color]="p.accentText ?? p.accent">{{ p.label }} · Case Study</p>
-        <h1 class="m-0 font-display font-extrabold text-[clamp(40px,6vw,80px)] leading-[0.92] tracking-[-0.03em] text-bone max-w-[900px]">{{ p.title }}</h1>
-        <p class="m-0 mt-8 font-sans text-[18px] text-bone/60 max-w-[560px] leading-[1.6]">{{ p.oneLiner }}</p>
+      <div class="relative z-10 mx-auto w-full max-w-[1100px]">
+        <div class="mb-6 flex flex-wrap items-center gap-3">
+          <p class="eyebrow m-0 uppercase tracking-[0.1em]" [style.color]="accentColor">
+            {{ p.label }} · Case Study
+          </p>
+          @if (v.activeRelease) {
+            <span
+              class="inline-flex items-center gap-1.5 rounded-[2px] border px-2 py-1 font-mono text-[10px] font-bold leading-none tracking-[0.08em] uppercase"
+              [class.border-dashed]="v.isArchive"
+              [style.borderColor]="v.isArchive ? p.accent : 'rgba(242,241,237,0.18)'"
+              [style.color]="v.isArchive ? accentColor : 'var(--color-bone)'"
+            >
+              <lucide-icon [name]="v.isArchive ? 'History' : 'GitBranch'" [size]="10"></lucide-icon>
+              {{ v.activeRelease.version }} · {{ v.isArchive ? 'Archive' : 'Actuel' }}
+            </span>
+          }
+        </div>
+
+        <h1 class="m-0 max-w-[900px] font-display text-[clamp(40px,6vw,80px)] font-extrabold leading-[0.92] tracking-[-0.03em] text-bone">
+          {{ p.title }}
+        </h1>
+        <p class="m-0 mt-8 max-w-[600px] font-sans text-[18px] leading-[1.6] text-bone/65">
+          {{ v.oneLiner }}
+        </p>
 
         @if (p.finalist) {
           <div class="mt-7 inline-flex items-center gap-3.5 rounded-[2px] px-[18px] py-3.5" [style.background]="p.accent">
-            <span aria-hidden="true" class="font-display text-[22px] font-extrabold text-ink leading-none">★</span>
-            <p class="m-0 font-sans text-[12px] font-extrabold tracking-[0.05em] text-ink uppercase leading-[1.3]">{{ p.finalist }}</p>
+            <span aria-hidden="true" class="font-display text-[22px] font-extrabold leading-none text-ink">★</span>
+            <p class="m-0 font-sans text-[12px] font-extrabold leading-[1.3] tracking-[0.05em] text-ink uppercase">
+              {{ p.finalist }}
+            </p>
           </div>
         }
 
         <!-- CTA -->
         <div class="mt-8 flex flex-wrap gap-3">
           @if (p.liveUrl) {
-            <a [href]="p.liveUrl" target="_blank" rel="noopener"
-               class="inline-flex items-center gap-2 rounded-[2px] px-5 py-3 font-sans text-[12px] font-bold tracking-[0.08em] text-ink uppercase no-underline hover:opacity-90 transition-opacity"
-               [style.background]="p.accent">
+            <a
+              [href]="p.liveUrl"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-2 rounded-[2px] px-5 py-3 font-sans text-[12px] font-bold tracking-[0.08em] text-ink uppercase no-underline transition-opacity hover:opacity-90"
+              [style.background]="p.accent"
+            >
               Visiter le produit
               <lucide-icon name="ArrowRight" [size]="13"></lucide-icon>
             </a>
@@ -48,62 +130,266 @@
             </span>
           }
           @if (p.githubUrl) {
-            <a [href]="p.githubUrl" target="_blank" rel="noopener"
-               class="inline-flex items-center gap-2 rounded-[2px] border border-bone/20 px-5 py-3 font-sans text-[12px] font-bold tracking-[0.08em] text-bone/70 uppercase no-underline hover:border-bone/50 hover:text-bone transition-colors">
+            <a
+              [href]="p.githubUrl"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-2 rounded-[2px] border border-bone/20 px-5 py-3 font-sans text-[12px] font-bold tracking-[0.08em] text-bone/70 uppercase no-underline transition-colors hover:border-bone/50 hover:text-bone"
+            >
               <lucide-icon name="Github" [size]="13"></lucide-icon>
               Code source
             </a>
           }
         </div>
 
+        <!-- METADATA BAR -->
         <div class="mt-14 flex flex-wrap gap-x-12 gap-y-5 border-t border-bone/10 pt-8">
           <div>
-            <p class="eyebrow m-0 mb-1.5 text-bone/50 uppercase tracking-[0.1em]">Rôle</p>
-            <p class="m-0 font-display text-[15px] font-semibold text-bone">{{ p.role }}</p>
+            <p class="eyebrow m-0 mb-1.5 tracking-[0.1em] text-bone/50 uppercase">Rôle</p>
+            <p class="m-0 font-display text-[15px] font-semibold text-bone">{{ v.role }}</p>
           </div>
-          @if (p.team) {
+          @if (v.team) {
             <div>
-              <p class="eyebrow m-0 mb-1.5 text-bone/50 uppercase tracking-[0.1em]">Équipe</p>
-              <p class="m-0 font-display text-[15px] font-semibold text-bone">{{ p.team }}</p>
+              <p class="eyebrow m-0 mb-1.5 tracking-[0.1em] text-bone/50 uppercase">Équipe</p>
+              <p class="m-0 font-display text-[15px] font-semibold text-bone">{{ v.team }}</p>
             </div>
           }
-          @if (p.stack.length) {
+          @if (v.stack.length) {
             <div>
-              <p class="eyebrow m-0 mb-1.5 text-bone/50 uppercase tracking-[0.1em]">Stack</p>
+              <p class="eyebrow m-0 mb-1.5 tracking-[0.1em] text-bone/50 uppercase">Stack</p>
               <p class="m-0 font-display text-[15px] font-semibold text-bone">
-                {{ p.stack.slice(0, 3).join(' · ') }}{{ p.stack.length > 3 ? ' · …' : '' }}
+                {{ v.stack.slice(0, 3).join(' · ') }}{{ v.stack.length > 3 ? ' · …' : '' }}
               </p>
             </div>
           }
-          @if (p.status) {
+          @if (v.status) {
             <div>
-              <p class="eyebrow m-0 mb-1.5 text-bone/50 uppercase tracking-[0.1em]">Statut</p>
-              <p class="m-0 font-display text-[15px] font-semibold text-bone">{{ p.status }}</p>
+              <p class="eyebrow m-0 mb-1.5 tracking-[0.1em] text-bone/50 uppercase">Statut</p>
+              <p class="m-0 font-display text-[15px] font-semibold text-bone">{{ v.status }}</p>
             </div>
           }
         </div>
+
+        <!-- RELEASE TIMELINE & GIT DIFF BAR (pour les projets avec historique multi-versions) -->
+        @if (v.releases.length > 1) {
+          <div id="release-history" class="mt-12 rounded-[2px] border border-bone/15 bg-ink/80 p-5 backdrop-blur-sm sm:p-6">
+            <!-- Header de la timeline -->
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <lucide-icon name="GitBranch" [size]="14" [style.color]="accentColor"></lucide-icon>
+                <span class="font-mono text-[11px] font-bold tracking-[0.1em] text-bone/75 uppercase">
+                  Historique du projet · {{ v.releases.length }} versions
+                </span>
+              </div>
+
+              @if (v.latestDiff) {
+                <button
+                  type="button"
+                  (click)="toggleDiff()"
+                  [attr.aria-expanded]="diffOpen()"
+                  class="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border px-3 py-1.5 font-mono text-[11px] font-semibold tracking-[0.05em] uppercase transition-colors"
+                  [class]="
+                    diffOpen()
+                      ? 'border-bone/40 bg-bone/10 text-bone'
+                      : 'border-bone/20 bg-transparent text-bone/70 hover:border-bone/45 hover:text-bone'
+                  "
+                >
+                  <lucide-icon name="GitCompareArrows" [size]="13" [style.color]="accentColor"></lucide-icon>
+                  {{ diffOpen() ? 'Masquer le diff' : 'Voir le diff ' + v.latestDiff.fromVersion + ' → ' + v.latestVersion }}
+                </button>
+              }
+            </div>
+
+            <!-- Rail des versions (connecté façon Git branches) -->
+            <div
+              role="tablist"
+              aria-label="Versions du projet"
+              class="relative grid grid-cols-1 gap-3 sm:grid-cols-2"
+            >
+              @for (rel of v.releases; track rel.version; let isLast = $last) {
+                @let active = v.activeRelease?.version === rel.version;
+                <button
+                  type="button"
+                  role="tab"
+                  [attr.aria-selected]="active"
+                  (click)="selectVersion(rel.version)"
+                  class="group relative flex min-h-[88px] cursor-pointer flex-col items-start gap-2 rounded-[2px] border p-4 text-left transition-all duration-200"
+                  [class]="
+                    active
+                      ? 'bg-bone/[0.04]'
+                      : 'border-bone/10 bg-transparent opacity-70 hover:border-bone/25 hover:opacity-100'
+                  "
+                  [style.borderColor]="active ? p.accent : null"
+                >
+                  <div class="flex w-full flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <!-- Commit dot -->
+                      <span
+                        aria-hidden="true"
+                        class="inline-block size-2.5 rounded-full border-2 transition-colors"
+                        [style.borderColor]="active ? p.accent : 'rgba(242,241,237,0.35)'"
+                        [style.background]="active ? p.accent : 'transparent'"
+                      ></span>
+                      <span
+                        class="font-mono text-[12px] font-bold tracking-[0.06em]"
+                        [style.color]="active ? accentColor : 'var(--color-bone)'"
+                      >
+                        {{ rel.version }}
+                      </span>
+                      <span class="font-mono text-[10.5px] text-bone/45">{{ rel.period }}</span>
+                    </div>
+
+                    @if (isLast) {
+                      <span
+                        class="rounded-[2px] px-1.5 py-0.5 font-mono text-[9.5px] font-bold tracking-[0.08em] uppercase"
+                        [style.background]="active ? p.accent : 'rgba(242,241,237,0.08)'"
+                        [style.color]="active ? 'var(--color-ink)' : 'rgba(242,241,237,0.65)'"
+                      >
+                        Actuel
+                      </span>
+                    } @else {
+                      <span class="rounded-[2px] border border-bone/15 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold tracking-[0.08em] text-bone/50 uppercase">
+                        Archive
+                      </span>
+                    }
+                  </div>
+
+                  <p class="m-0 font-display text-[15px] font-bold leading-snug text-bone">
+                    {{ rel.codename }}
+                  </p>
+                  <p class="m-0 font-sans text-[12.5px] leading-[1.5] text-bone/55">
+                    {{ rel.summary }}
+                  </p>
+                </button>
+              }
+            </div>
+
+            <!-- PANNEAU DIFF / CHANGELOG DÉPLIABLE -->
+            @if (diffOpen() && v.latestDiff) {
+              <div class="mt-5 border-t border-bone/15 pt-6">
+                <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <p class="m-0 mb-1.5 font-mono text-[11px] font-bold tracking-[0.1em] uppercase" [style.color]="accentColor">
+                      Diff · {{ v.latestDiff.fromVersion }} → {{ v.latestVersion }}
+                    </p>
+                    <p class="m-0 max-w-[68ch] font-sans text-[14px] leading-[1.6] text-bone/75">
+                      {{ v.latestDiff.headline }}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    (click)="toggleDiff()"
+                    aria-label="Fermer le panneau diff"
+                    class="inline-flex size-8 cursor-pointer items-center justify-center rounded-[2px] border border-bone/15 bg-transparent text-bone/55 transition-colors hover:border-bone/40 hover:text-bone"
+                  >
+                    <lucide-icon name="X" [size]="14"></lucide-icon>
+                  </button>
+                </div>
+
+                <!-- 3 colonnes sémantiques : Ajouté / Évolué / Résolu -->
+                <div class="grid grid-cols-1 gap-4 wide:grid-cols-3">
+                  <div class="rounded-[2px] border border-green-500/20 bg-green-500/[0.03] p-4">
+                    <p class="m-0 mb-3 flex items-center gap-1.5 font-mono text-[10.5px] font-bold tracking-[0.08em] text-green-400 uppercase">
+                      <lucide-icon name="Plus" [size]="12"></lucide-icon>
+                      Ajouté en {{ v.latestVersion }}
+                    </p>
+                    <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+                      @for (item of v.latestDiff.added; track $index) {
+                        <li class="font-sans text-[13px] leading-[1.5] text-bone/75">
+                          <span class="mr-1.5 font-mono text-green-400">+</span>{{ item }}
+                        </li>
+                      }
+                    </ul>
+                  </div>
+
+                  <div class="rounded-[2px] border border-bone/15 bg-bone/[0.02] p-4">
+                    <p class="m-0 mb-3 flex items-center gap-1.5 font-mono text-[10.5px] font-bold tracking-[0.08em] uppercase" [style.color]="accentColor">
+                      <lucide-icon name="GitCommitHorizontal" [size]="12"></lucide-icon>
+                      Architecture évoluée
+                    </p>
+                    <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+                      @for (item of v.latestDiff.evolved; track $index) {
+                        <li class="font-sans text-[13px] leading-[1.5] text-bone/75">
+                          <span class="mr-1.5 font-mono" [style.color]="accentColor">▲</span>{{ item }}
+                        </li>
+                      }
+                    </ul>
+                  </div>
+
+                  <div class="rounded-[2px] border border-sky-400/20 bg-sky-400/[0.03] p-4">
+                    <p class="m-0 mb-3 flex items-center gap-1.5 font-mono text-[10.5px] font-bold tracking-[0.08em] text-sky-400 uppercase">
+                      <lucide-icon name="Check" [size]="12"></lucide-icon>
+                      Problèmes {{ v.latestDiff.fromVersion }} résolus
+                    </p>
+                    <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+                      @for (item of v.latestDiff.resolved; track $index) {
+                        <li class="font-sans text-[13px] leading-[1.5] text-bone/75">
+                          <span class="mr-1.5 font-mono text-sky-400">✓</span>{{ item }}
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Stack Diff -->
+                @if (v.latestDiff.stackAdded.length || v.latestDiff.stackRemoved.length) {
+                  <div class="mt-4 rounded-[2px] border border-bone/10 p-4">
+                    <p class="m-0 mb-3 font-mono text-[10.5px] font-bold tracking-[0.08em] text-bone/55 uppercase">
+                      Évolution de la stack
+                    </p>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      @for (tech of v.latestDiff.stackRemoved; track tech) {
+                        <span class="inline-flex items-center gap-1 rounded-[2px] border border-red-500/25 bg-red-500/[0.06] px-2 py-1 font-mono text-[10.5px] font-semibold leading-none text-red-400 line-through">
+                          <lucide-icon name="Minus" [size]="10"></lucide-icon>
+                          {{ tech }}
+                        </span>
+                      }
+                      @for (tech of v.latestDiff.stackAdded; track tech) {
+                        <span class="inline-flex items-center gap-1 rounded-[2px] border border-green-500/25 bg-green-500/[0.07] px-2 py-1 font-mono text-[10.5px] font-semibold leading-none text-green-400">
+                          <lucide-icon name="Plus" [size]="10"></lucide-icon>
+                          {{ tech }}
+                        </span>
+                      }
+                      @if (keptStackCount() > 0) {
+                        <span class="ml-1 font-mono text-[10.5px] text-bone/45">
+                          + {{ keptStackCount() }} technologies conservées
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
       </div>
     </section>
 
     <div class="border-t border-bone/10"></div>
 
     <!-- 01 — WHY -->
-    @if (p.why) {
+    @if (v.why) {
       <section class="mx-auto max-w-[1100px] px-6 py-[90px] wide:px-16">
         <div class="grid grid-cols-1 gap-9 wide:grid-cols-2 wide:gap-16">
           <div>
-            <p class="eyebrow m-0 mb-5 uppercase tracking-[0.1em]" [style.color]="p.accent">{{ p.why.eyebrow }}</p>
-            <h2 class="m-0 font-display font-bold leading-[1.05] tracking-[-0.02em] text-bone text-[clamp(28px,3vw,40px)]">{{ p.why.title }}</h2>
+            <p class="eyebrow m-0 mb-5 tracking-[0.1em] uppercase" [style.color]="accentColor">{{ v.why.eyebrow }}</p>
+            <h2 class="m-0 font-display text-[clamp(28px,3vw,40px)] font-bold leading-[1.05] tracking-[-0.02em] text-bone">
+              {{ v.why.title }}
+            </h2>
           </div>
           <div>
-            @for (para of p.why.body; track $index) {
+            @for (para of v.why.body; track $index) {
               <p class="m-0 mb-5 font-sans text-base leading-[1.8] text-bone/65 last:mb-0">{{ para }}</p>
             }
           </div>
         </div>
-        @if (p.whyCallout) {
-          <div class="mt-10 border-l-[3px] rounded-r-[2px] bg-ink px-10 py-8" [style.borderColor]="p.accent">
-            <p class="m-0 font-display text-[20px] font-semibold leading-[1.5] text-bone">"{{ p.whyCallout }}"</p>
+        @if (v.whyCallout) {
+          <div
+            class="mt-10 rounded-r-[2px] border-l-[3px] bg-ink px-8 py-7 sm:px-10 sm:py-8"
+            [class.border-dashed]="v.isArchive"
+            [style.borderColor]="p.accent"
+          >
+            <p class="m-0 font-display text-[20px] font-semibold leading-[1.5] text-bone">"{{ v.whyCallout }}"</p>
           </div>
         }
       </section>
@@ -111,15 +397,17 @@
     }
 
     <!-- 02 — THE IDEA -->
-    @if (p.idea) {
+    @if (v.idea) {
       <section class="mx-auto max-w-[1100px] px-6 py-[90px] wide:px-16">
         <div class="grid grid-cols-1 gap-9 wide:grid-cols-2 wide:gap-16">
           <div>
-            <p class="eyebrow m-0 mb-5 uppercase tracking-[0.1em]" [style.color]="p.accent">{{ p.idea.eyebrow }}</p>
-            <h2 class="m-0 font-display font-bold leading-[1.05] tracking-[-0.02em] text-bone text-[clamp(28px,3vw,40px)]">{{ p.idea.title }}</h2>
+            <p class="eyebrow m-0 mb-5 tracking-[0.1em] uppercase" [style.color]="accentColor">{{ v.idea.eyebrow }}</p>
+            <h2 class="m-0 font-display text-[clamp(28px,3vw,40px)] font-bold leading-[1.05] tracking-[-0.02em] text-bone">
+              {{ v.idea.title }}
+            </h2>
           </div>
           <div>
-            @for (para of p.idea.body; track $index) {
+            @for (para of v.idea.body; track $index) {
               <p class="m-0 mb-5 font-sans text-base leading-[1.8] text-bone/65 last:mb-0">{{ para }}</p>
             }
           </div>
@@ -128,23 +416,84 @@
       <div class="border-t border-bone/10"></div>
     }
 
-    <!-- 03 — CE QU'ON A CONSTRUIT (screenshot + features + stats) -->
+    <!-- 03 — CE QU'ON A CONSTRUIT (galerie multi-captures + features + stats) -->
     <section class="mx-auto max-w-[1100px] px-6 py-[90px] wide:px-16">
-      <p class="eyebrow m-0 mb-5 uppercase tracking-[0.1em]" [style.color]="p.accent">03 — Ce qu'on a construit</p>
-      <h2 class="m-0 font-display font-bold leading-[1.05] tracking-[-0.02em] text-bone text-[clamp(28px,3vw,40px)]">Ce qu'on a construit.</h2>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="eyebrow m-0 mb-5 tracking-[0.1em] uppercase" [style.color]="accentColor">03 — What was built</p>
+          <h2 class="m-0 font-display text-[clamp(28px,3vw,40px)] font-bold leading-[1.05] tracking-[-0.02em] text-bone">
+            Ce qu'on a construit.
+          </h2>
+        </div>
+        @if (v.shots.length > 1) {
+          <span class="font-mono text-[11px] font-semibold tracking-[0.08em] text-bone/45 uppercase">
+            {{ v.shots.length }} captures · cliquer pour agrandir
+          </span>
+        }
+      </div>
 
-      @if (p.shots.length) {
+      <!-- Galerie captures : 1re pleine largeur + suivantes en grille 2 colonnes, toutes cliquables (Lightbox) -->
+      @if (v.shots.length) {
         <div class="mt-14">
-          <app-media class="aspect-video w-full rounded-[2px] border border-bone/10" [priority]="true" [src]="p.shots[0].src" [alt]="p.shots[0].alt" />
-          <p class="mt-3 m-0 font-sans text-[13px] text-bone/40 leading-[1.5]">{{ p.shots[0].alt }}</p>
+          <button
+            type="button"
+            (click)="openLightbox(0)"
+            class="group relative block w-full cursor-pointer overflow-hidden rounded-[2px] border border-bone/10 bg-transparent p-0 text-left"
+          >
+            <app-media
+              class="max-h-[600px] w-full transition-transform duration-500 group-hover:scale-[1.01]"
+              anchor="top"
+              [priority]="true"
+              [src]="v.shots[0].src"
+              [alt]="v.shots[0].alt"
+            />
+            <span
+              class="pointer-events-none absolute right-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-[2px] border border-bone/20 bg-black/75 px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 uppercase"
+            >
+              <lucide-icon name="Maximize2" [size]="11"></lucide-icon>
+              Agrandir{{ v.shots.length > 1 ? ' · 1/' + v.shots.length : '' }}
+            </span>
+          </button>
+          <p class="m-0 mt-3 font-sans text-[13px] leading-[1.5] text-bone/45">{{ v.shots[0].alt }}</p>
+
+          @if (v.shots.length > 1) {
+            <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+              @for (shot of v.shots.slice(1); track shot.src; let i = $index) {
+                <div>
+                  <button
+                    type="button"
+                    (click)="openLightbox(i + 1)"
+                    class="group relative block w-full cursor-pointer overflow-hidden rounded-[2px] border border-bone/10 bg-transparent p-0 text-left"
+                  >
+                    <app-media
+                      class="aspect-video w-full transition-transform duration-500 group-hover:scale-[1.02]"
+                      anchor="top"
+                      [src]="shot.src"
+                      [alt]="shot.alt"
+                    />
+                    <span
+                      class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-[2px] border border-bone/20 bg-black/75 px-2 py-1 font-mono text-[10px] font-semibold tracking-[0.06em] text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 uppercase"
+                    >
+                      <lucide-icon name="Maximize2" [size]="10"></lucide-icon>
+                      {{ i + 2 }}/{{ v.shots.length }}
+                    </span>
+                  </button>
+                  <p class="m-0 mt-2.5 font-sans text-[12.5px] leading-[1.5] text-bone/45">{{ shot.alt }}</p>
+                </div>
+              }
+            </div>
+          }
         </div>
       }
 
-      @if (p.features?.length) {
-        <div class="mt-14 grid grid-cols-1 gap-px bg-bone/10 rounded-[2px] overflow-hidden border border-bone/10 sm:grid-cols-2">
-          @for (f of p.features; track f.name) {
-            <div class="bg-ink p-9 hover:bg-[#0d0d0d] transition-colors">
-              <lucide-icon [name]="f.icon" [size]="22" class="mb-4 block" [style.color]="p.accent"></lucide-icon>
+      @if (v.features.length) {
+        <div class="mt-14 grid grid-cols-1 gap-px overflow-hidden rounded-[2px] border border-bone/10 bg-bone/10 sm:grid-cols-2">
+          @for (f of v.features; track f.name; let last = $last) {
+            <div
+              class="bg-ink p-9 transition-colors hover:bg-bone/[0.03]"
+              [class.sm:col-span-2]="v.features.length % 2 === 1 && last"
+            >
+              <lucide-icon [name]="f.icon" [size]="22" class="mb-4 block" [style.color]="accentColor"></lucide-icon>
               <p class="m-0 mb-3 font-display text-[16px] font-bold text-bone">{{ f.name }}</p>
               <p class="m-0 font-sans text-[14px] leading-[1.6] text-bone/55">{{ f.desc }}</p>
             </div>
@@ -152,12 +501,14 @@
         </div>
       }
 
-      @if (p.numbers.length) {
-        <div class="mt-14 grid grid-cols-1 gap-px bg-bone/10 rounded-[2px] overflow-hidden border border-bone/10 sm:grid-cols-3">
-          @for (n of p.numbers; track n.label) {
+      @if (v.numbers.length) {
+        <div class="mt-14 grid grid-cols-1 gap-px overflow-hidden rounded-[2px] border border-bone/10 bg-bone/10 sm:grid-cols-3">
+          @for (n of v.numbers; track n.label) {
             <div class="bg-ink p-9">
-              <p class="m-0 mb-3 font-display text-[40px] font-extrabold leading-none" [style.color]="p.accent">{{ n.value }}</p>
-              <p class="m-0 font-sans text-[14px] text-bone/50 leading-[1.5]">{{ n.label }}</p>
+              <p class="m-0 mb-3 font-display text-[clamp(30px,3.2vw,40px)] font-extrabold leading-none" [style.color]="accentColor">
+                {{ n.value }}
+              </p>
+              <p class="m-0 font-sans text-[14px] leading-[1.5] text-bone/55">{{ n.label }}</p>
             </div>
           }
         </div>
@@ -165,24 +516,30 @@
     </section>
 
     <!-- 04 — BUILDING IT -->
-    @if (p.building) {
+    @if (v.building) {
       <div class="border-t border-bone/10"></div>
       <section class="mx-auto max-w-[1100px] px-6 py-[90px] wide:px-16">
         <div class="grid grid-cols-1 gap-9 wide:grid-cols-2 wide:gap-16">
           <div>
-            <p class="eyebrow m-0 mb-5 uppercase tracking-[0.1em]" [style.color]="p.accent">{{ p.building.eyebrow }}</p>
-            <h2 class="m-0 font-display font-bold leading-[1.05] tracking-[-0.02em] text-bone text-[clamp(28px,3vw,40px)]">{{ p.building.title }}</h2>
+            <p class="eyebrow m-0 mb-5 tracking-[0.1em] uppercase" [style.color]="accentColor">{{ v.building.eyebrow }}</p>
+            <h2 class="m-0 font-display text-[clamp(28px,3vw,40px)] font-bold leading-[1.05] tracking-[-0.02em] text-bone">
+              {{ v.building.title }}
+            </h2>
           </div>
           <div>
-            @for (para of p.building.body; track $index) {
+            @for (para of v.building.body; track $index) {
               <p class="m-0 mb-5 font-sans text-base leading-[1.8] text-bone/65 last:mb-0">{{ para }}</p>
             }
           </div>
         </div>
-        @if (p.building.callout) {
-          <div class="mt-14 border-l-[3px] rounded-r-[2px] bg-ink px-10 py-8" [style.borderColor]="p.accent">
+        @if (v.building.callout) {
+          <div
+            class="mt-14 rounded-r-[2px] border-l-[3px] bg-ink px-8 py-7 sm:px-10 sm:py-8"
+            [class.border-dashed]="v.isArchive"
+            [style.borderColor]="p.accent"
+          >
             <p class="m-0 font-sans text-[17px] leading-[1.7] text-bone/70">
-              <strong class="font-display font-bold text-bone">Problème rencontré : </strong>{{ p.building.callout }}
+              <strong class="font-display font-bold text-bone">{{ v.building.calloutLabel ?? 'Problème rencontré :' }} </strong>{{ v.building.callout }}
             </p>
           </div>
         }
@@ -192,22 +549,40 @@
     <!-- 05 — STACK -->
     <div class="border-t border-bone/10"></div>
     <section class="mx-auto max-w-[1100px] px-6 py-[90px] wide:px-16">
-      <p class="eyebrow m-0 mb-5 uppercase tracking-[0.1em]" [style.color]="p.accent">05 — Stack</p>
-      <h2 class="m-0 mb-10 font-display font-bold leading-[1.05] tracking-[-0.02em] text-bone text-[clamp(28px,3vw,40px)]">Technologies utilisées.</h2>
-      <app-tag-list [tags]="p.stack" />
+      <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="eyebrow m-0 mb-5 tracking-[0.1em] uppercase" [style.color]="accentColor">05 — Stack</p>
+          <h2 class="m-0 font-display text-[clamp(28px,3vw,40px)] font-bold leading-[1.05] tracking-[-0.02em] text-bone">
+            Technologies utilisées{{ v.activeRelease ? ' (' + v.activeRelease.version + ')' : '' }}.
+          </h2>
+        </div>
+        @if (v.releases.length > 1 && v.latestDiff) {
+          <button
+            type="button"
+            (click)="openDiffAndScroll()"
+            class="inline-flex cursor-pointer items-center gap-1.5 border-none bg-transparent p-0 font-mono text-[11px] font-semibold tracking-[0.06em] text-bone/55 uppercase transition-colors hover:text-bone"
+          >
+            <lucide-icon name="GitCompareArrows" [size]="12" [style.color]="accentColor"></lucide-icon>
+            Comparer {{ v.latestDiff.fromVersion }} → {{ v.latestVersion }}
+          </button>
+        }
+      </div>
+      <app-tag-list [tags]="v.stack" />
     </section>
 
     <!-- 06 — LEARNING -->
-    @if (p.learning) {
+    @if (v.learning) {
       <div class="border-t border-bone/10"></div>
       <section class="mx-auto max-w-[1100px] px-6 py-[90px] wide:px-16">
-        <p class="eyebrow m-0 mb-5 uppercase tracking-[0.1em]" [style.color]="p.accent">06 — Learning</p>
-        <h2 class="m-0 mb-14 font-display font-bold leading-[1.05] tracking-[-0.02em] text-bone text-[clamp(28px,3vw,40px)]">Ce qu'on a appris.</h2>
+        <p class="eyebrow m-0 mb-5 tracking-[0.1em] uppercase" [style.color]="accentColor">06 — Learning</p>
+        <h2 class="m-0 mb-14 font-display text-[clamp(28px,3vw,40px)] font-bold leading-[1.05] tracking-[-0.02em] text-bone">
+          Ce qu'on a appris.
+        </h2>
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div class="rounded-[2px] border border-green-500/20 p-9">
-            <p class="eyebrow m-0 mb-6 uppercase tracking-[0.1em] text-green-400">✓ Ce qui a marché</p>
-            <ul class="m-0 list-none p-0 flex flex-col gap-4">
-              @for (item of p.learning.worked; track $index) {
+            <p class="eyebrow m-0 mb-6 tracking-[0.1em] text-green-400 uppercase">✓ Ce qui a marché</p>
+            <ul class="m-0 flex list-none flex-col gap-4 p-0">
+              @for (item of v.learning.worked; track $index) {
                 <li class="flex items-start gap-3 font-sans text-[15px] leading-[1.5] text-bone/65">
                   <lucide-icon name="ArrowRight" [size]="14" class="mt-0.5 shrink-0 text-green-400"></lucide-icon>
                   {{ item }}
@@ -216,12 +591,29 @@
             </ul>
           </div>
           <div class="rounded-[2px] border border-red-500/15 p-9">
-            <p class="eyebrow m-0 mb-6 uppercase tracking-[0.1em] text-red-400">✗ Ce qui n'a pas marché</p>
-            <ul class="m-0 list-none p-0 flex flex-col gap-4">
-              @for (item of p.learning.didnt; track $index) {
+            <p class="eyebrow m-0 mb-6 tracking-[0.1em] text-red-400 uppercase">✗ Ce qui n'a pas marché</p>
+            <ul class="m-0 flex list-none flex-col gap-4 p-0">
+              @for (item of v.learning.didnt; track $index) {
+                @let resolvedIn = learningResolvedIn(item);
                 <li class="flex items-start gap-3 font-sans text-[15px] leading-[1.5] text-bone/65">
-                  <lucide-icon name="ArrowRight" [size]="14" class="mt-0.5 shrink-0 text-red-400"></lucide-icon>
-                  {{ item }}
+                  <lucide-icon
+                    [name]="resolvedIn ? 'Check' : 'ArrowRight'"
+                    [size]="14"
+                    class="mt-0.5 shrink-0"
+                    [class]="resolvedIn ? 'text-green-400' : 'text-red-400'"
+                  ></lucide-icon>
+                  <div class="flex flex-col items-start gap-1.5">
+                    <span>{{ learningText(item) }}</span>
+                    @if (resolvedIn) {
+                      <button
+                        type="button"
+                        (click)="jumpToLatest()"
+                        class="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-green-500/30 bg-green-500/10 px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.06em] text-green-400 uppercase transition-colors hover:bg-green-500/20"
+                      >
+                        ✓ Corrigé en {{ resolvedIn }} →
+                      </button>
+                    }
+                  </div>
                 </li>
               }
             </ul>
@@ -231,17 +623,37 @@
     }
 
     <!-- 07 — NEXT -->
-    @if (p.next?.length) {
+    @if (v.next.length) {
       <div class="border-t border-bone/10"></div>
       <section class="mx-auto max-w-[1100px] px-6 py-[90px] wide:px-16">
-        <p class="eyebrow m-0 mb-5 uppercase tracking-[0.1em]" [style.color]="p.accent">07 — Next</p>
-        <h2 class="m-0 mb-14 font-display font-bold leading-[1.05] tracking-[-0.02em] text-bone text-[clamp(28px,3vw,40px)]">Ce qu'on construit ensuite.</h2>
+        <p class="eyebrow m-0 mb-5 tracking-[0.1em] uppercase" [style.color]="accentColor">07 — Next</p>
+        <h2 class="m-0 mb-14 font-display text-[clamp(28px,3vw,40px)] font-bold leading-[1.05] tracking-[-0.02em] text-bone">
+          {{ v.isArchive ? "Ce qui était prévu après " + v.activeRelease?.version + "." : "Ce qu'on construit ensuite." }}
+        </h2>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 wide:grid-cols-3">
-          @for (item of p.next; track item.num) {
-            <div class="rounded-[2px] border border-bone/10 bg-ink p-7 transition-colors hover:border-bone/25">
-              <p class="eyebrow m-0 mb-4 uppercase tracking-[0.1em]" [style.color]="p.accent">{{ item.num }}</p>
+          @for (item of v.next; track item.num) {
+            <div
+              class="rounded-[2px] border bg-ink p-7 transition-colors"
+              [class]="
+                item.shippedIn
+                  ? 'border-green-500/30 hover:border-green-500/50'
+                  : 'border-bone/10 hover:border-bone/25'
+              "
+            >
+              <div class="mb-4 flex items-center justify-between gap-2">
+                <p class="eyebrow m-0 tracking-[0.1em] uppercase" [style.color]="accentColor">{{ item.num }}</p>
+                @if (item.shippedIn) {
+                  <button
+                    type="button"
+                    (click)="jumpToLatest()"
+                    class="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-green-500/30 bg-green-500/10 px-2 py-0.5 font-mono text-[9.5px] font-bold tracking-[0.06em] text-green-400 uppercase transition-colors hover:bg-green-500/20"
+                  >
+                    ✓ Livré en {{ item.shippedIn }}
+                  </button>
+                }
+              </div>
               <p class="m-0 mb-2 font-display text-[16px] font-bold text-bone">{{ item.title }}</p>
-              <p class="m-0 font-sans text-[13px] leading-[1.55] text-bone/50">{{ item.desc }}</p>
+              <p class="m-0 font-sans text-[13px] leading-[1.55] text-bone/55">{{ item.desc }}</p>
             </div>
           }
         </div>
@@ -254,9 +666,13 @@
       <div class="flex flex-col items-start gap-7 wide:flex-row wide:items-center wide:justify-between">
         <div class="flex flex-wrap gap-3">
           @if (p.liveUrl) {
-            <a [href]="p.liveUrl" target="_blank" rel="noopener"
-               class="inline-flex items-center gap-2.5 rounded-[2px] px-8 py-5 font-sans text-[13px] font-bold tracking-[0.05em] text-ink uppercase no-underline hover:opacity-90 transition-opacity"
-               [style.background]="p.accent">
+            <a
+              [href]="p.liveUrl"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-2.5 rounded-[2px] px-8 py-5 font-sans text-[13px] font-bold tracking-[0.05em] text-ink uppercase no-underline transition-opacity hover:opacity-90"
+              [style.background]="p.accent"
+            >
               Voir le produit live
               <lucide-icon name="ArrowRight" [size]="14"></lucide-icon>
             </a>
@@ -266,14 +682,21 @@
             </span>
           }
           @if (p.githubUrl) {
-            <a [href]="p.githubUrl" target="_blank" rel="noopener"
-               class="inline-flex items-center gap-2.5 rounded-[2px] border border-bone/20 px-8 py-5 font-sans text-[13px] font-bold tracking-[0.05em] text-bone/70 uppercase no-underline hover:border-bone/50 hover:text-bone transition-colors">
+            <a
+              [href]="p.githubUrl"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-2.5 rounded-[2px] border border-bone/20 px-8 py-5 font-sans text-[13px] font-bold tracking-[0.05em] text-bone/70 uppercase no-underline transition-colors hover:border-bone/50 hover:text-bone"
+            >
               <lucide-icon name="Github" [size]="14"></lucide-icon>
               Code source
             </a>
           }
         </div>
-        <a routerLink="/" class="inline-flex items-center gap-1.5 font-sans text-[12px] text-bone/50 uppercase no-underline hover:text-bone transition-colors tracking-[0.06em]">
+        <a
+          routerLink="/"
+          class="inline-flex items-center gap-1.5 font-sans text-[12px] tracking-[0.06em] text-bone/50 uppercase no-underline transition-colors hover:text-bone"
+        >
           <lucide-icon name="ArrowLeft" [size]="12"></lucide-icon>
           Retour à l'accueil
         </a>
@@ -284,11 +707,12 @@
     @if (prevProject() || nextProject()) {
       <div class="border-t border-bone/10"></div>
       <nav aria-label="Navigation entre projets" class="grid grid-cols-1 sm:grid-cols-2">
-
         <!-- Précédent -->
         @if (prevProject()) {
-          <a [routerLink]="['/projets', prevProject()!.slug]"
-             class="group flex flex-col gap-3 border-r-0 border-bone/10 px-6 py-10 no-underline transition-colors hover:bg-white/[0.02] wide:px-16 sm:border-r">
+          <a
+            [routerLink]="['/projets', prevProject()!.slug]"
+            class="group flex flex-col gap-3 border-r-0 border-bone/10 px-6 py-10 no-underline transition-colors hover:bg-white/[0.02] sm:border-r wide:px-16"
+          >
             <span class="inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.08em] text-bone/50 uppercase">
               <lucide-icon name="ArrowLeft" [size]="11"></lucide-icon>
               Projet précédent
@@ -304,8 +728,10 @@
 
         <!-- Suivant -->
         @if (nextProject()) {
-          <a [routerLink]="['/projets', nextProject()!.slug]"
-             class="group flex flex-col gap-3 border-t border-bone/10 px-6 py-10 no-underline transition-colors hover:bg-white/[0.02] sm:border-t-0 sm:items-end sm:text-right wide:px-16">
+          <a
+            [routerLink]="['/projets', nextProject()!.slug]"
+            class="group flex flex-col gap-3 border-t border-bone/10 px-6 py-10 no-underline transition-colors hover:bg-white/[0.02] sm:items-end sm:border-t-0 sm:text-right wide:px-16"
+          >
             <span class="inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.08em] text-bone/50 uppercase">
               Projet suivant
               <lucide-icon name="ArrowRight" [size]="11"></lucide-icon>
@@ -316,9 +742,76 @@
             <span class="font-sans text-[13px] leading-[1.5] text-bone/50">{{ nextProject()!.oneLiner }}</span>
           </a>
         }
-
       </nav>
     }
 
+    <!-- LIGHTBOX MODAL POUR LES CAPTURES -->
+    @if (lightboxShot(); as activeShot) {
+      <div
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="activeShot.alt"
+        (click)="closeLightbox()"
+        class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/92 p-4 backdrop-blur-md sm:p-8"
+      >
+        <div
+          (click)="$event.stopPropagation()"
+          class="relative flex max-h-[90vh] w-full max-w-[1160px] flex-col items-center gap-4"
+        >
+          <!-- Barre supérieure -->
+          <div class="flex w-full items-center justify-between gap-4">
+            <span class="font-mono text-[11px] font-semibold tracking-[0.08em] text-white/60 uppercase">
+              {{ p.title }}{{ v.activeRelease ? ' · ' + v.activeRelease.version : '' }}
+              @if (v.shots.length > 1 && lightboxIndex() !== null) {
+                — {{ lightboxIndex()! + 1 }} / {{ v.shots.length }}
+              }
+            </span>
+            <button
+              type="button"
+              (click)="closeLightbox()"
+              aria-label="Fermer l'aperçu"
+              class="inline-flex size-9 cursor-pointer items-center justify-center rounded-[2px] border border-white/20 bg-white/5 text-white transition-colors hover:border-white/50 hover:bg-white/15"
+            >
+              <lucide-icon name="X" [size]="16"></lucide-icon>
+            </button>
+          </div>
+
+          <!-- Image + flèches navigation -->
+          <div class="relative flex w-full items-center justify-center">
+            @if (v.shots.length > 1) {
+              <button
+                type="button"
+                (click)="prevShot()"
+                aria-label="Capture précédente"
+                class="absolute left-2 z-10 inline-flex size-10 cursor-pointer items-center justify-center rounded-[2px] border border-white/20 bg-black/70 text-white backdrop-blur-sm transition-colors hover:border-white/50 hover:bg-black/90 sm:left-4"
+              >
+                <lucide-icon name="ChevronLeft" [size]="18"></lucide-icon>
+              </button>
+            }
+
+            <img
+              [src]="activeShot.src"
+              [alt]="activeShot.alt"
+              class="max-h-[75vh] max-w-full rounded-[2px] border border-white/15 object-contain"
+            />
+
+            @if (v.shots.length > 1) {
+              <button
+                type="button"
+                (click)="nextShot()"
+                aria-label="Capture suivante"
+                class="absolute right-2 z-10 inline-flex size-10 cursor-pointer items-center justify-center rounded-[2px] border border-white/20 bg-black/70 text-white backdrop-blur-sm transition-colors hover:border-white/50 hover:bg-black/90 sm:right-4"
+              >
+                <lucide-icon name="ChevronRight" [size]="18"></lucide-icon>
+              </button>
+            }
+          </div>
+
+          <p class="m-0 text-center font-sans text-[13.5px] leading-[1.5] text-white/75">
+            {{ activeShot.alt }}
+          </p>
+        </div>
+      </div>
+    }
   }
 </div>

@@ -34,8 +34,8 @@ import { CONTACT } from '../../data/projects';
         <div class="flex flex-col gap-5">
           <div class="flex items-center gap-3">
             <img
-              src="/images/max-prime-logo.webp"
-              alt="Max Prime logo"
+              src="/images/mx-logo-flat.webp"
+              alt="MX logo"
               width="36"
               height="36"
               class="h-9 w-9 object-contain rounded-[2px]"
@@ -61,7 +61,7 @@ import { CONTACT } from '../../data/projects';
 
           <a
             [href]="contact.cvUrl"
-            download
+            [attr.download]="contact.cvFilename"
             class="inline-flex self-start items-center gap-2 rounded-[2px] border border-accent/40 px-4 py-2.5 font-sans text-[12px] font-bold leading-none tracking-[0.07em] text-accent uppercase no-underline transition-colors duration-200 hover:border-accent hover:bg-accent/10"
           >
             Télécharger mon CV
@@ -139,9 +139,10 @@ export class SiteFooter {
   }
 
   protected readonly navLinks = [
-    { id: 'a-propos',  label: 'À propos' },
-    { id: 'projets',   label: 'Projets' },
-    { id: 'stack',     label: 'Compétences' },
-    { id: 'contact',   label: 'Contact' },
+    { id: 'a-propos',   label: 'À propos' },
+    { id: 'experience', label: 'Expérience' },
+    { id: 'projets',    label: 'Projets' },
+    { id: 'stack',      label: 'Compétences' },
+    { id: 'contact',    label: 'Contact' },
   ];
 }

@@ -1,0 +1,113 @@
+<section appSectionSpy="experience" class="section-shell">
+  <div class="mb-12 flex flex-col gap-3">
+    <h2 appReveal class="section-title m-0">02 — Expérience</h2>
+    <p appReveal [revealDelay]="80" class="m-0 max-w-[50ch] font-sans text-base leading-[1.6] font-medium text-bone/60">
+      Expérience professionnelle en équipe et parcours académique.
+    </p>
+  </div>
+
+  <!-- Expériences professionnelles -->
+  <div class="flex flex-col gap-10">
+    @for (exp of experiences; track exp.organization + exp.period; let i = $index) {
+      <article
+        appReveal
+        [revealDelay]="i * 80"
+        class="grid grid-cols-1 gap-6 rounded-[2px] border border-bone/10 bg-ink p-7 transition-colors duration-200 hover:border-accent/30 wide:grid-cols-[230px_1fr] wide:gap-10 wide:p-9"
+      >
+        <!-- Colonne gauche : période, type, lieu -->
+        <div class="flex flex-col gap-2.5">
+          <span class="inline-flex self-start items-center gap-1.5 rounded-[2px] bg-accent/10 px-2.5 py-1 font-mono text-[10.5px] font-bold leading-none tracking-[0.08em] text-accent uppercase">
+            <lucide-icon name="Briefcase" [size]="11" aria-hidden="true"></lucide-icon>
+            {{ exp.type }}
+          </span>
+          <span class="font-mono text-[12px] font-semibold tracking-[0.04em] text-bone/75">
+            {{ exp.period }}
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-bone/45">
+            <lucide-icon name="MapPin" [size]="11" aria-hidden="true"></lucide-icon>
+            {{ exp.location }}
+          </span>
+        </div>
+
+        <!-- Colonne droite : poste, organisation, réalisations, stack, lien projet -->
+        <div class="flex flex-col gap-5 border-t border-bone/10 pt-5 wide:border-t-0 wide:border-l wide:pt-0 wide:pl-10">
+          <div>
+            <h3 class="m-0 font-display text-[clamp(20px,2.2vw,26px)] font-bold leading-[1.15] tracking-[-0.01em] text-bone">
+              {{ exp.role }}
+            </h3>
+            <p class="m-0 mt-1.5 font-mono text-[12px] font-semibold tracking-[0.04em] text-accent/85">
+              {{ exp.organization }}
+              @if (exp.projectLabel) {
+                <span class="text-bone/45"> · {{ exp.projectLabel }}</span>
+              }
+            </p>
+          </div>
+
+          <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+            @for (point of exp.highlights; track $index) {
+              <li class="flex items-start gap-2.5 font-sans text-[14.5px] leading-[1.6] text-bone/70">
+                <lucide-icon name="ArrowRight" [size]="13" class="mt-1 shrink-0 text-accent/70" aria-hidden="true"></lucide-icon>
+                <span>{{ point }}</span>
+              </li>
+            }
+          </ul>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 border-t border-bone/10 pt-4">
+            @if (exp.stack.length) {
+              <div class="flex flex-wrap gap-1.5">
+                @for (tech of exp.stack; track tech) {
+                  <span class="rounded-[2px] border border-bone/15 px-2.5 py-1 font-mono text-[10.5px] font-medium leading-none text-bone/55">
+                    {{ tech }}
+                  </span>
+                }
+              </div>
+            }
+
+            @if (exp.projectSlug) {
+              <a
+                [routerLink]="['/projets', exp.projectSlug]"
+                class="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-[0.07em] text-accent uppercase no-underline transition-opacity hover:opacity-80"
+              >
+                Voir l'étude de cas
+                <lucide-icon name="ArrowRight" [size]="12" aria-hidden="true"></lucide-icon>
+              </a>
+            }
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+
+  <!-- Sous-bloc Formation académique -->
+  @if (education.length) {
+    <div appReveal [revealDelay]="140" class="mt-12 border-t border-bone/10 pt-10">
+      <p class="eyebrow m-0 mb-6 inline-flex items-center gap-2 tracking-[0.1em] text-bone/50 uppercase">
+        <lucide-icon name="GraduationCap" [size]="14" class="text-accent" aria-hidden="true"></lucide-icon>
+        Formation académique
+      </p>
+
+      <div class="grid grid-cols-1 gap-4">
+        @for (edu of education; track edu.school) {
+          <div class="flex flex-col justify-between gap-3 rounded-[2px] border border-bone/10 bg-ink/70 px-6 py-5 sm:flex-row sm:items-center">
+            <div>
+              <p class="m-0 font-display text-[17px] font-bold leading-snug text-bone">
+                {{ edu.school }}
+              </p>
+              <p class="m-0 mt-1 font-sans text-[14px] text-bone/60">
+                {{ edu.degree }}
+              </p>
+            </div>
+            <div class="flex flex-col gap-1 sm:items-end">
+              <span class="font-mono text-[11.5px] font-semibold tracking-[0.05em] text-accent">
+                {{ edu.period }}
+              </span>
+              <span class="font-mono text-[11px] text-bone/45">
+                {{ edu.location }}
+              </span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

@@ -16,11 +16,13 @@
 
     <app-about />
 
+    <app-experience-section />
+
     <section appSectionSpy="projets" class="section-shell">
       <div class="flex flex-col gap-5">
-        <h2 class="section-title m-0 mb-2">02 — Projets</h2>
+        <h2 class="section-title m-0 mb-2">03 — Projets</h2>
         <p class="m-0 max-w-[46ch] font-sans text-base leading-[1.6] font-medium text-bone/60">
-          Quatre produits construits et déployés. Chacun part d'un vrai problème, pas d'une idée abstraite.
+          {{ projectsCountWord }} produits construits et déployés. Chacun part d'un vrai problème, pas d'une idée abstraite.
         </p>
         <blockquote class="m-0 mt-2 border-l-2 border-accent/40 pl-4">
           <p class="m-0 font-serif text-[17px] leading-[1.55] text-accent italic">
@@ -34,6 +36,7 @@
     </section>
 
     <app-projects-grid />
+    <app-contributions-section />
     <app-stack-section />
     <app-contact-section />
     <app-site-footer />
