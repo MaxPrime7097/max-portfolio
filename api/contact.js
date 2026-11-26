@@ -117,7 +117,7 @@ function emailFooter(note) {
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
           <tr>
             <td style="font-family:${T.fontSans};font-size:11px;color:${T.muted};line-height:1.5">${note}</td>
-            <td align="right" style="font-family:${T.fontSans};font-size:11px;color:${T.faint};white-space:nowrap">nlend-max.vercel.app</td>
+            <td align="right" style="font-family:${T.fontSans};font-size:11px;color:${T.faint};white-space:nowrap">nlend-max.me</td>
           </tr>
         </table>
       </td>
