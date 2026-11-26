@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   HostListener,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -10,17 +11,9 @@ import { Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { SectionTracker } from '../../core/section-tracker';
 import { ThemeService } from '../../core/theme.service';
+import { I18nService } from '../../core/i18n.service';
 import { CONTACT } from '../../data/projects';
 
-/**
- * Navbar fixe en haut de page.
- *
- * - Desktop : nom à gauche, ancres principales + CV à droite.
- * - Mobile  : nom à gauche, bouton burger à droite → menu plein écran.
- * - Scrollée : fond ink/80 + backdrop-blur. Au top : transparent.
- * - Le lien actif suit le scroll-spy via SectionTracker (optionnel, uniquement
- *   sur la home — sur les autres pages on reste sur le style par défaut).
- */
 @Component({
   selector: 'app-site-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,7 +39,7 @@ import { CONTACT } from '../../data/projects';
           alt="MX logo"
           width="28"
           height="28"
-          class="h-7 w-7 object-contain rounded-[2px]"
+          class="h-7 w-7 rounded-[2px] object-contain"
         />
         <span class="flex items-baseline gap-[5px]">
           <span class="font-display text-[17px] font-extrabold leading-none tracking-[-0.01em] text-bone">
@@ -60,10 +53,10 @@ import { CONTACT } from '../../data/projects';
 
       <!-- Liens desktop -->
       <nav
-        aria-label="Navigation principale"
-        class="hidden items-center gap-6 wide:flex"
+        [attr.aria-label]="i18n.t().nav.mainNavAria"
+        class="hidden items-center gap-5 wide:flex"
       >
-        @for (link of navLinks; track link.id) {
+        @for (link of navLinks(); track link.id) {
           <button
             type="button"
             (click)="navigateTo(link)"
@@ -74,11 +67,23 @@ import { CONTACT } from '../../data/projects';
           </button>
         }
 
+        <!-- Sélecteur de langue FR / EN -->
+        <button
+          type="button"
+          (click)="i18n.toggle()"
+          [attr.aria-label]="i18n.t().nav.switchLangAria"
+          class="flex h-7.5 cursor-pointer items-center gap-1 rounded-[2px] border border-bone/20 bg-transparent px-2 font-mono text-[10.5px] font-bold leading-none tracking-[0.06em] transition-colors duration-200 hover:border-bone/50"
+        >
+          <span [class]="i18n.lang() === 'fr' ? 'text-accent' : 'text-bone/40'">FR</span>
+          <span aria-hidden="true" class="text-bone/25">/</span>
+          <span [class]="i18n.lang() === 'en' ? 'text-accent' : 'text-bone/40'">EN</span>
+        </button>
+
         <!-- Theme toggle -->
         <button
           type="button"
           (click)="themeService.toggle()"
-          [attr.aria-label]="themeService.theme() === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'"
+          [attr.aria-label]="themeService.theme() === 'dark' ? i18n.t().nav.toLightMode : i18n.t().nav.toDarkMode"
           class="flex size-7.5 cursor-pointer items-center justify-center rounded-[2px] border border-bone/20 bg-transparent transition-colors duration-200 hover:border-bone/50"
         >
           @if (themeService.theme() === 'dark') {
@@ -88,87 +93,101 @@ import { CONTACT } from '../../data/projects';
           }
         </button>
 
-        <!-- CV — lien direct, pas une section -->
+        <!-- CV — lien direct -->
         <a
           [href]="contact.cvUrl"
           [attr.download]="contact.cvFilename"
           class="rounded-[2px] border border-accent/40 px-3.5 py-2 font-sans text-[11px] font-bold leading-none tracking-[0.08em] text-accent uppercase no-underline transition-colors duration-200 hover:border-accent hover:bg-accent/10"
         >
-          CV
+          {{ i18n.t().nav.cvShort }}
         </a>
       </nav>
 
-      <!-- Burger (mobile uniquement) -->
-      <button
-        type="button"
-        (click)="toggleMenu()"
-        [attr.aria-expanded]="menuOpen()"
-        aria-controls="mobile-menu"
-        [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'"
-        class="relative flex size-10 cursor-pointer items-center justify-center rounded-[2px] border-none bg-transparent wide:hidden"
-      >
-        <!-- Trois lignes → croix via CSS (classes statiques pour Tailwind JIT) -->
-        <span
-          aria-hidden="true"
-          class="absolute block h-[1.5px] w-5 bg-bone transition-all duration-200"
-          [style.transform]="menuOpen() ? 'rotate(45deg)' : 'translateY(-6px)'"
-        ></span>
-        <span
-          aria-hidden="true"
-          class="absolute block h-[1.5px] w-5 bg-bone transition-all duration-200"
-          [style.opacity]="menuOpen() ? '0' : '1'"
-          [style.transform]="menuOpen() ? 'scaleX(0)' : 'none'"
-        ></span>
-        <span
-          aria-hidden="true"
-          class="absolute block h-[1.5px] w-5 bg-bone transition-all duration-200"
-          [style.transform]="menuOpen() ? 'rotate(-45deg)' : 'translateY(6px)'"
-        ></span>
-      </button>
+      <!-- Contrôles mobile : FR/EN rapide + burger -->
+      <div class="flex items-center gap-2 wide:hidden">
+        <button
+          type="button"
+          (click)="i18n.toggle()"
+          [attr.aria-label]="i18n.t().nav.switchLangAria"
+          class="flex h-8 cursor-pointer items-center gap-1 rounded-[2px] border border-bone/20 bg-transparent px-2 font-mono text-[10.5px] font-bold leading-none tracking-[0.06em]"
+        >
+          <span [class]="i18n.lang() === 'fr' ? 'text-accent' : 'text-bone/40'">FR</span>
+          <span aria-hidden="true" class="text-bone/25">/</span>
+          <span [class]="i18n.lang() === 'en' ? 'text-accent' : 'text-bone/40'">EN</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="toggleMenu()"
+          [attr.aria-expanded]="menuOpen()"
+          aria-controls="mobile-menu"
+          [attr.aria-label]="menuOpen() ? i18n.t().nav.closeMenuAria : i18n.t().nav.openMenuAria"
+          class="relative flex size-10 cursor-pointer items-center justify-center rounded-[2px] border-none bg-transparent"
+        >
+          <span
+            aria-hidden="true"
+            class="absolute h-[1.5px] w-5 bg-bone transition-all duration-300"
+            [class]="menuOpen() ? 'rotate-45 translate-y-0' : '-translate-y-[6px]'"
+          ></span>
+          <span
+            aria-hidden="true"
+            class="absolute h-[1.5px] w-5 bg-bone transition-all duration-300"
+            [class]="menuOpen() ? 'opacity-0 scale-x-0' : 'opacity-100'"
+          ></span>
+          <span
+            aria-hidden="true"
+            class="absolute h-[1.5px] w-5 bg-bone transition-all duration-300"
+            [class]="menuOpen() ? '-rotate-45 translate-y-0' : 'translate-y-[6px]'"
+          ></span>
+        </button>
+      </div>
     </header>
 
-    <!-- ── Menu mobile plein écran ──────────────────────────────────────── -->
+    <!-- ── Menu mobile plein écran ─────────────────────────────────────── -->
     <div
       id="mobile-menu"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Menu de navigation"
       [attr.inert]="menuOpen() ? null : ''"
-      [class]="menuOpen() ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'"
-      class="fixed inset-0 z-30 flex flex-col bg-ink/95 px-6 pt-20 pb-10 backdrop-blur-[12px] transition-opacity duration-300 wide:hidden"
+      [class]="
+        menuOpen()
+          ? 'opacity-100 pointer-events-auto translate-y-0'
+          : 'opacity-0 pointer-events-none -translate-y-2'
+      "
+      class="fixed inset-0 z-30 flex flex-col justify-between bg-ink/96 px-6 pt-24 pb-10 backdrop-blur-[16px] transition-all duration-300 wide:hidden"
     >
-      <nav aria-label="Navigation mobile" class="flex flex-col gap-1">
-        @for (link of navLinks; track link.id) {
+      <nav [attr.aria-label]="i18n.t().nav.mainNavAria" class="flex flex-col gap-6">
+        @for (link of navLinks(); track link.id; let i = $index) {
           <button
             type="button"
             (click)="navigateTo(link); closeMenu()"
-            class="flex w-full cursor-pointer items-center gap-4 border-none border-b border-bone/10 bg-transparent py-5 text-left last:border-b-0"
+            class="flex cursor-pointer items-baseline gap-4 border-none bg-transparent p-0 text-left transition-colors duration-200"
           >
-            <span class="w-7 font-mono text-[11px] font-semibold text-bone/35">
+            <span class="font-mono text-[11px] font-bold tracking-[0.08em] text-accent">
               {{ link.index }}
             </span>
-            <span class="font-display text-[28px] font-extrabold leading-none tracking-[-0.01em] text-bone">
+            <span
+              class="font-display text-[32px] font-extrabold leading-none tracking-[-0.02em] transition-colors duration-200 hover:text-accent"
+              [class]="activeId() === link.id ? 'text-accent' : 'text-bone'"
+            >
               {{ link.label }}
             </span>
           </button>
         }
       </nav>
 
-      <!-- Liens du bas -->
-      <div class="mt-auto flex flex-wrap items-center gap-4 border-t border-bone/10 pt-8">
-        <!-- Theme toggle mobile -->
+      <!-- Bas du menu mobile -->
+      <div class="flex flex-wrap items-center gap-4 border-t border-bone/10 pt-6">
         <button
           type="button"
           (click)="themeService.toggle()"
-          [attr.aria-label]="themeService.theme() === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'"
-          class="flex items-center gap-2 cursor-pointer border-none bg-transparent p-0 font-sans text-[12px] font-semibold leading-none tracking-[0.06em] text-bone/60 uppercase hover:text-bone transition-colors"
+          [attr.aria-label]="themeService.theme() === 'dark' ? i18n.t().nav.toLightMode : i18n.t().nav.toDarkMode"
+          class="flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 font-sans text-[12px] font-semibold leading-none tracking-[0.06em] text-bone/60 uppercase transition-colors hover:text-bone"
         >
           @if (themeService.theme() === 'dark') {
             <lucide-icon name="Sun" [size]="14" aria-hidden="true"></lucide-icon>
-            Mode clair
+            {{ i18n.t().nav.lightModeLabel }}
           } @else {
             <lucide-icon name="Moon" [size]="14" aria-hidden="true"></lucide-icon>
-            Mode sombre
+            {{ i18n.t().nav.darkModeLabel }}
           }
         </button>
         <a
@@ -177,7 +196,7 @@ import { CONTACT } from '../../data/projects';
           (click)="closeMenu()"
           class="rounded-[2px] border border-accent/40 px-4 py-2.5 font-sans text-[12px] font-bold leading-none tracking-[0.08em] text-accent uppercase no-underline"
         >
-          Télécharger mon CV
+          {{ i18n.t().nav.cvDownload }}
         </a>
         <a
           [href]="contact.linkedin"
@@ -202,25 +221,26 @@ import { CONTACT } from '../../data/projects';
   `,
 })
 export class SiteHeader {
-  // SectionTracker est optionnel : présent sur la home, absent sur les autres pages.
   private readonly tracker = inject(SectionTracker, { optional: true });
   private readonly router = inject(Router);
   protected readonly themeService = inject(ThemeService);
+  protected readonly i18n = inject(I18nService);
   protected readonly contact = CONTACT;
 
   protected readonly scrolled = signal(false);
   protected readonly menuOpen = signal(false);
-
-  /** Propage l'activeId du tracker si disponible, sinon chaîne vide. */
   protected readonly activeId = this.tracker?.activeId ?? signal('');
 
-  protected readonly navLinks = [
-    { id: 'a-propos',   label: 'À propos',    index: '01', route: null },
-    { id: 'experience', label: 'Expérience',  index: '02', route: null },
-    { id: 'projets',    label: 'Projets',     index: '03', route: null },
-    { id: 'stack',      label: 'Compétences', index: '04', route: null },
-    { id: 'contact',    label: 'Contact',     index: '05', route: null },
-  ];
+  protected readonly navLinks = computed(() => {
+    const n = this.i18n.t().nav;
+    return [
+      { id: 'a-propos',   label: n.about,      index: '01', route: null },
+      { id: 'experience', label: n.experience, index: '02', route: null },
+      { id: 'projets',    label: n.projects,   index: '03', route: null },
+      { id: 'stack',      label: n.stack,      index: '04', route: null },
+      { id: 'contact',    label: n.contact,    index: '05', route: null },
+    ];
+  });
 
   constructor() {
     const onScroll = () => this.scrolled.set(window.scrollY > 20);
@@ -229,7 +249,6 @@ export class SiteHeader {
     inject(DestroyRef).onDestroy(() => window.removeEventListener('scroll', onScroll));
   }
 
-  /** Ferme le menu mobile sur Escape. */
   @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.menuOpen()) this.closeMenu();
@@ -249,14 +268,6 @@ export class SiteHeader {
     document.body.style.overflow = '';
   }
 
-  /**
-   * Navigue vers un lien de nav.
-   *
-   * - Si le lien a une `route` dédiée (ex. /blog), on y navigue directement.
-   * - Si on est sur la home et que le tracker est disponible, on scrolle.
-   * - Sinon (page détail, article), on navigue vers la home avec le fragment
-   *   pour que Angular scrolle automatiquement via anchorScrolling.
-   */
   protected navigateTo(link: { id: string; route: string | null }): void {
     if (link.route) {
       this.router.navigateByUrl(link.route);

@@ -1,15 +1,15 @@
 <section class="section-shell border-t border-bone/10">
   <div class="mb-10 flex flex-col gap-2">
     <p appReveal class="eyebrow m-0 tracking-[0.1em] text-accent uppercase">
-      Distinctions &amp; Engagements
+      {{ i18n.t().distinctions.eyebrow }}
     </p>
     <p appReveal [revealDelay]="80" class="m-0 max-w-[50ch] font-sans text-base leading-[1.6] font-medium text-bone/60">
-      Prix obtenus en compétitions tech et contributions à la communauté locale.
+      {{ i18n.t().distinctions.subtitle }}
     </p>
   </div>
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 wide:grid-cols-3">
-    @for (c of contributions; track c.title; let i = $index) {
+    @for (c of i18n.contributions(); track c.title; let i = $index) {
       <div
         appReveal
         [revealDelay]="i * 60"
@@ -60,7 +60,7 @@
                 class="inline-flex items-center gap-1.5 font-sans text-[11px] font-bold tracking-[0.07em] text-bone/55 uppercase no-underline transition-colors duration-200 hover:text-bone"
               >
                 <lucide-icon name="ArrowRight" [size]="11"></lucide-icon>
-                Voir le projet
+                {{ i18n.t().distinctions.viewProject }}
               </a>
             }
             @if (c.githubUrl) {
@@ -71,14 +71,12 @@
                 class="inline-flex items-center gap-1.5 font-sans text-[11px] font-bold tracking-[0.07em] text-bone/55 uppercase no-underline transition-colors duration-200 hover:text-bone"
               >
                 <lucide-icon name="Github" [size]="11"></lucide-icon>
-                Code
+                {{ i18n.t().distinctions.code }}
               </a>
             }
           </div>
         }
-
       </div>
     }
   </div>
-
 </section>

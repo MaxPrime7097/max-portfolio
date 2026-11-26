@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { prefersReducedMotion } from '../core/motion';
+import { I18nService } from '../core/i18n.service';
 
 /**
  * Retour en haut de page, monté une fois dans `App` donc présent sur toutes les
@@ -21,13 +22,14 @@ import { prefersReducedMotion } from '../core/motion';
         visible() ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-2'
       "
       class="fixed right-5 bottom-5 z-30 flex size-11 cursor-pointer items-center justify-center rounded-full border border-bone/15 bg-ink/80 backdrop-blur-[6px] transition-all duration-300 hover:border-accent hover:text-accent wide:right-7 wide:bottom-7"
-      aria-label="Revenir en haut de la page"
+      [attr.aria-label]="i18n.t().backToTop.aria"
     >
       <lucide-icon name="ArrowUp" [size]="16" class="text-bone/65 hover:text-accent transition-colors"></lucide-icon>
     </button>
   `,
 })
 export class BackToTop {
+  protected readonly i18n = inject(I18nService);
   /** Environ un écran et demi : assez bas pour ne pas gêner le hero. */
   private static readonly THRESHOLD = 700;
 

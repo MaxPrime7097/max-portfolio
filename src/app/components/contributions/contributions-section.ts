@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { ScrollRevealDirective } from '../../core/scroll-reveal';
-import { CONTRIBUTIONS } from '../../data/projects';
+import { I18nService } from '../../core/i18n.service';
 
 @Component({
   selector: 'app-contributions-section',
@@ -11,5 +11,5 @@ import { CONTRIBUTIONS } from '../../data/projects';
   templateUrl: './contributions-section.html',
 })
 export class ContributionsSection {
-  protected readonly contributions = CONTRIBUTIONS;
+  protected readonly i18n = inject(I18nService);
 }

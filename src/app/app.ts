@@ -9,6 +9,7 @@ import {
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { SectionTracker } from './core/section-tracker';
 import { SectionSpyDirective } from './core/section-spy';
+import { I18nService } from './core/i18n.service';
 import { VISIBLE_PROJECTS } from './data/projects';
 import { BackToTop } from './shared/back-to-top';
 import { CursorFollower } from './shared/cursor-follower';
@@ -46,6 +47,7 @@ import { ContactSection } from './components/contact/contact-section';
 })
 export class App {
   protected readonly tracker = inject(SectionTracker);
+  protected readonly i18n = inject(I18nService);
 
   private readonly url = signal('/');
   protected readonly isHome = computed(() => {
@@ -53,11 +55,11 @@ export class App {
     return path === '/' || path === '';
   });
 
-  protected readonly projectsCountWord = (() => {
-    const words = ['Zéro', 'Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six'];
+  protected readonly projectsCountWord = computed(() => {
+    const words = this.i18n.t().projects.countWords;
     const n = VISIBLE_PROJECTS.length;
     return words[n] ?? String(n);
-  })();
+  });
 
   constructor() {
     const router = inject(Router);

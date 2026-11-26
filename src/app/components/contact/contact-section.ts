@@ -3,6 +3,7 @@ import { SectionSpyDirective } from '../../core/section-spy';
 import { ScrollRevealDirective } from '../../core/scroll-reveal';
 import { LucideAngularModule } from 'lucide-angular';
 import { ContactService } from '../../core/contact.service';
+import { I18nService } from '../../core/i18n.service';
 import { CONTACT } from '../../data/projects';
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -17,6 +18,7 @@ type Status = 'idle' | 'sending' | 'ok' | 'error';
   templateUrl: './contact-section.html',
 })
 export class ContactSection {
+  protected readonly i18n = inject(I18nService);
   protected readonly contact = CONTACT;
 
   private readonly contactService = inject(ContactService);

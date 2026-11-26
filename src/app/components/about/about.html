@@ -1,33 +1,26 @@
 <section appSectionSpy="a-propos" class="section-shell">
   <div class="grid grid-cols-1 gap-7 wide:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] wide:gap-9">
     <div>
-      <h2 appReveal class="section-title m-0 mb-[22px]">01 — À propos</h2>
+      <h2 appReveal class="section-title m-0 mb-[22px]">{{ i18n.t().about.title }}</h2>
 
       <p appReveal [revealDelay]="80" class="m-0 mb-[18px] max-w-[52ch] font-sans text-base leading-[1.65] text-bone/70">
-        Je suis Max, étudiant en génie informatique à l'IUC Douala et builder dans l'âme.
-        J'ai commencé à coder parce que j'avais des problèmes autour de moi sans réponse concrète.
-        Alors j'essaye de construire les réponses moi-même.
+        {{ i18n.t().about.p1 }}
       </p>
 
       <p appReveal [revealDelay]="140" class="m-0 mb-[18px] max-w-[52ch] font-sans text-base leading-[1.65] text-bone/70">
-        Ce qui me drive vraiment c'est de combiner software engineering, IA et entrepreneuriat
-        pour créer des choses qui servent vraiment les gens. Pas des projets vitrine.
-        Des produits déployés, testés, utilisés. Je veux que la technologie soit accessible
-        et adaptée aux réalités africaines, pas copiée-collée d'ailleurs sans réfléchir.
+        {{ i18n.t().about.p2 }}
       </p>
 
       <p appReveal [revealDelay]="180" class="m-0 mb-[22px] max-w-[52ch] font-sans text-base leading-[1.65] text-bone/70">
-        En dehors du code, je m'intéresse à la musique, au gaming, au développement personnel et à tout
-        ce qui touche à la créativité.
+        {{ i18n.t().about.p3 }}
       </p>
 
       <blockquote appReveal [revealDelay]="220" class="m-0">
         <p class="m-0 max-w-[48ch] font-serif text-[19px] leading-[1.5] text-accent italic">
-          « La meilleure technologie n'est pas la plus sophistiquée,
-          c'est celle qui correspond exactement au contexte réel de la personne qu'on essaie de servir. »
+          {{ i18n.t().about.quote }}
         </p>
         <cite class="mt-1 block font-mono text-[11px] font-semibold not-italic tracking-[0.06em] text-bone/50">
-          — Ma philosophie
+          {{ i18n.t().about.quoteCite }}
         </cite>
       </blockquote>
     </div>
@@ -39,13 +32,14 @@
           anchor="top"
           [priority]="true"
           [src]="portrait.src"
-          [alt]="portrait.alt"
+          [alt]="i18n.t().about.portraitAlt"
         />
         <!-- Bordure accent au hover -->
-        <div aria-hidden="true"
-             class="pointer-events-none absolute inset-0 rounded-[2px] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-             style="box-shadow: inset 0 0 0 2px var(--color-accent);">
-        </div>
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 rounded-[2px] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+          style="box-shadow: inset 0 0 0 2px var(--color-accent);"
+        ></div>
       </div>
     </div>
   </div>

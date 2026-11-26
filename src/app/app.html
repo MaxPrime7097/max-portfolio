@@ -20,13 +20,13 @@
 
     <section appSectionSpy="projets" class="section-shell">
       <div class="flex flex-col gap-5">
-        <h2 class="section-title m-0 mb-2">03 — Projets</h2>
+        <h2 class="section-title m-0 mb-2">{{ i18n.t().projects.title }}</h2>
         <p class="m-0 max-w-[46ch] font-sans text-base leading-[1.6] font-medium text-bone/60">
-          {{ projectsCountWord }} produits construits et déployés. Chacun part d'un vrai problème, pas d'une idée abstraite.
+          {{ projectsCountWord() }} {{ i18n.t().projects.subtitleSuffix }}
         </p>
         <blockquote class="m-0 mt-2 border-l-2 border-accent/40 pl-4">
           <p class="m-0 font-serif text-[17px] leading-[1.55] text-accent italic">
-            « La phrase la plus dangereuse de la langue est : 'On a toujours fait comme ça.' »
+            {{ i18n.t().projects.quote }}
           </p>
           <cite class="mt-1 block font-mono text-[11px] font-semibold not-italic tracking-[0.06em] text-bone/50">
             — Grace Hopper

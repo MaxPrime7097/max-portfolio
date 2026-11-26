@@ -1,17 +1,9 @@
-import {
-  AfterViewInit,
-  ChangeDetectionStrategy,
-  Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  ElementRef,
-  Inject,
-  OnDestroy,
-  PLATFORM_ID,
-} from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, Inject, OnDestroy, PLATFORM_ID, AfterViewInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
 import { SectionSpyDirective } from '../../core/section-spy';
 import { ScrollRevealDirective } from '../../core/scroll-reveal';
+import { I18nService } from '../../core/i18n.service';
 
 const LOTTIE_CDN =
   'https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-wc@0.6.2/dist/dotlottie-wc.js';
@@ -25,6 +17,7 @@ const LOTTIE_CDN =
   templateUrl: './hero.html',
 })
 export class Hero implements AfterViewInit, OnDestroy {
+  protected readonly i18n = inject(I18nService);
   private observer: IntersectionObserver | null = null;
   private scriptLoaded = false;
 

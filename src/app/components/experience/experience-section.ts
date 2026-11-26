@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { SectionSpyDirective } from '../../core/section-spy';
 import { ScrollRevealDirective } from '../../core/scroll-reveal';
-import { EDUCATION, EXPERIENCES } from '../../data/projects';
+import { I18nService } from '../../core/i18n.service';
 
 @Component({
   selector: 'app-experience-section',
@@ -13,6 +13,5 @@ import { EDUCATION, EXPERIENCES } from '../../data/projects';
   templateUrl: './experience-section.html',
 })
 export class ExperienceSection {
-  protected readonly experiences = EXPERIENCES;
-  protected readonly education = EDUCATION;
+  protected readonly i18n = inject(I18nService);
 }

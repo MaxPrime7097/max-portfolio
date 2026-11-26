@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { SectionSpyDirective } from '../../core/section-spy';
 import { ScrollRevealDirective } from '../../core/scroll-reveal';
-import { STACK_GROUPS, StackItem } from '../../data/projects';
+import { I18nService } from '../../core/i18n.service';
+import { type StackItem } from '../../data/projects';
 
 @Component({
   selector: 'app-stack-section',
@@ -11,7 +12,7 @@ import { STACK_GROUPS, StackItem } from '../../data/projects';
   templateUrl: './stack-section.html',
 })
 export class StackSection {
-  protected readonly groups = STACK_GROUPS;
+  protected readonly i18n = inject(I18nService);
 
   protected trackItem(_: number, item: StackItem): string {
     return item.name;

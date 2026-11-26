@@ -1,10 +1,10 @@
 <section appSectionSpy="contact" class="box-border px-6 pt-14 pb-[90px] wide:px-16 wide:py-[90px]">
   <div class="grid grid-cols-1 gap-7 wide:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] wide:gap-9">
     <div>
-      <h2 appReveal class="section-title m-0 mb-5">05 — Contact</h2>
+      <h2 appReveal class="section-title m-0 mb-5">{{ i18n.t().contact.title }}</h2>
 
       <p appReveal [revealDelay]="80" class="m-0 mb-8 max-w-[44ch] font-sans text-[17px] leading-[1.6] text-bone/70">
-        Un projet, une question, une collaboration ? Écris-moi.
+        {{ i18n.t().contact.subtitle }}
       </p>
 
       <div appReveal [revealDelay]="140" class="mb-6 flex flex-col gap-1.5">
@@ -18,7 +18,7 @@
           target="_blank"
           class="font-mono text-[12px] leading-[1.6] text-bone/50 no-underline transition-colors duration-200 hover:text-bone"
         >{{ contact.phone }}</a>
-        <span class="font-mono text-[12px] leading-[1.6] text-bone/40">{{ contact.city }}</span>
+        <span class="font-mono text-[12px] leading-[1.6] text-bone/40">{{ i18n.t().contact.city }}</span>
       </div>
 
       <div appReveal [revealDelay]="200" class="flex flex-wrap gap-3.5">
@@ -26,7 +26,7 @@
           [href]="contact.linkedin"
           target="_blank"
           rel="noopener"
-          class="rounded-[2px] border border-bone/20 px-3 py-2 font-sans text-[11px] leading-none font-semibold tracking-[0.05em] text-bone/70 uppercase no-underline hover:border-accent hover:text-accent"
+          class="rounded-[2px] border border-bone/20 px-3 py-2 font-sans text-[11px] font-semibold leading-none tracking-[0.05em] text-bone/70 uppercase no-underline hover:border-accent hover:text-accent"
         >
           LinkedIn
         </a>
@@ -34,7 +34,7 @@
           [href]="contact.github"
           target="_blank"
           rel="noopener"
-          class="rounded-[2px] border border-bone/20 px-3 py-2 font-sans text-[11px] leading-none font-semibold tracking-[0.05em] text-bone/70 uppercase no-underline hover:border-accent hover:text-accent"
+          class="rounded-[2px] border border-bone/20 px-3 py-2 font-sans text-[11px] font-semibold leading-none tracking-[0.05em] text-bone/70 uppercase no-underline hover:border-accent hover:text-accent"
         >
           GitHub
         </a>
@@ -44,35 +44,32 @@
     <div appReveal [revealDelay]="120">
       @if (sent()) {
         <div class="flex flex-col gap-5">
-          <!-- Icône check animée -->
           <div class="flex size-14 items-center justify-center rounded-[2px] border border-accent/40 bg-accent/10">
             <lucide-icon name="Check" [size]="24" class="text-accent" aria-hidden="true"></lucide-icon>
           </div>
 
           <div>
             <p role="status" class="m-0 font-display text-[22px] font-bold leading-tight tracking-[-0.01em] text-bone">
-              Message reçu.
+              {{ i18n.t().contact.receivedTitle }}
             </p>
             <p class="m-0 mt-2 font-sans text-[14px] leading-[1.6] text-bone/60">
-              Je reviens vers toi dans les plus brefs délais.<br>
-              En attendant, tu peux aussi me retrouver sur LinkedIn.
+              {{ i18n.t().contact.receivedLine1 }}<br />
+              {{ i18n.t().contact.receivedLine2 }}
             </p>
           </div>
 
           <button
             type="button"
             (click)="reset()"
-            class="inline-flex self-start cursor-pointer items-center gap-2 rounded-[2px] border border-bone/20 bg-transparent px-4 py-2.5 font-sans text-[12px] font-semibold leading-none tracking-[0.06em] text-bone/60 uppercase transition-colors duration-200 hover:border-bone/50 hover:text-bone"
+            class="inline-flex cursor-pointer self-start items-center gap-2 rounded-[2px] border border-bone/20 bg-transparent px-4 py-2.5 font-sans text-[12px] font-semibold leading-none tracking-[0.06em] text-bone/60 uppercase transition-colors duration-200 hover:border-bone/50 hover:text-bone"
           >
-            Envoyer un autre message
+            {{ i18n.t().contact.sendAnother }}
           </button>
         </div>
       } @else {
         <form class="flex flex-col gap-3.5" (submit)="$event.preventDefault(); submit()">
-
-          <!-- Honeypot anti-robot : invisible à l'écran, jamais rempli par un humain -->
           <div class="absolute left-[-5000px] overflow-hidden" aria-hidden="true">
-            <label for="contact-website">Ne pas remplir</label>
+            <label for="contact-website">{{ i18n.t().contact.honeypotLabel }}</label>
             <input
               id="contact-website"
               name="website"
@@ -84,51 +81,51 @@
             />
           </div>
 
-          <label class="sr-only" for="contact-name">Nom</label>
+          <label class="sr-only" for="contact-name">{{ i18n.t().contact.namePlaceholder }}</label>
           <input
             id="contact-name"
             name="name"
             autocomplete="name"
-            placeholder="Nom"
+            [placeholder]="i18n.t().contact.namePlaceholder"
             [value]="name()"
             (input)="setName($event)"
-            class="border-b border-bone/20 bg-transparent py-3 font-sans text-[15px] leading-[1.4] font-medium text-bone outline-none placeholder:text-bone/35 transition-colors duration-200 focus:border-accent"
+            class="border-b border-bone/20 bg-transparent py-3 font-sans text-[15px] font-medium leading-[1.4] text-bone outline-none transition-colors duration-200 placeholder:text-bone/35 focus:border-accent"
           />
 
-          <label class="sr-only" for="contact-email">Email</label>
+          <label class="sr-only" for="contact-email">{{ i18n.t().contact.emailPlaceholder }}</label>
           <input
             id="contact-email"
             name="email"
             type="email"
             autocomplete="email"
-            placeholder="Email"
+            [placeholder]="i18n.t().contact.emailPlaceholder"
             [value]="email()"
             (input)="setEmail($event)"
-            class="border-b border-bone/20 bg-transparent py-3 font-sans text-[15px] leading-[1.4] font-medium text-bone outline-none placeholder:text-bone/35 transition-colors duration-200 focus:border-accent"
+            class="border-b border-bone/20 bg-transparent py-3 font-sans text-[15px] font-medium leading-[1.4] text-bone outline-none transition-colors duration-200 placeholder:text-bone/35 focus:border-accent"
           />
 
-          <label class="sr-only" for="contact-message">Message</label>
+          <label class="sr-only" for="contact-message">{{ i18n.t().contact.messagePlaceholder }}</label>
           <textarea
             id="contact-message"
             name="message"
             rows="4"
-            placeholder="Message"
+            [placeholder]="i18n.t().contact.messagePlaceholder"
             [value]="message()"
             (input)="setMessage($event)"
-            class="resize-none border-b border-bone/20 bg-transparent py-3 font-sans text-[15px] leading-[1.4] font-medium text-bone outline-none placeholder:text-bone/35 transition-colors duration-200 focus:border-accent"
+            class="resize-none border-b border-bone/20 bg-transparent py-3 font-sans text-[15px] font-medium leading-[1.4] text-bone outline-none transition-colors duration-200 placeholder:text-bone/35 focus:border-accent"
           ></textarea>
 
           <button
             type="submit"
             [disabled]="!canSubmit()"
-            class="mt-1.5 cursor-pointer self-start rounded-[2px] border-none bg-accent px-[22px] py-3.5 font-sans text-[12px] leading-none font-bold tracking-[0.08em] text-ink uppercase disabled:cursor-not-allowed disabled:opacity-40"
+            class="mt-1.5 cursor-pointer self-start rounded-[2px] border-none bg-accent px-[22px] py-3.5 font-sans text-[12px] font-bold leading-none tracking-[0.08em] text-ink uppercase disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {{ status() === 'sending' ? 'Envoi…' : 'Envoyer' }}
+            {{ status() === 'sending' ? i18n.t().contact.sending : i18n.t().contact.submit }}
           </button>
 
           @if (status() === 'error') {
             <p role="alert" class="m-0 font-sans text-[13px] leading-[1.5] text-red-400">
-              Une erreur est survenue — réessaie ou écris-moi directement à
+              {{ i18n.t().contact.errorPrefix }}
               <a [href]="'mailto:' + contact.email" class="underline">{{ contact.email }}</a>.
             </p>
           }

@@ -12,14 +12,10 @@ import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
+import { I18nService } from '../../core/i18n.service';
 import { TagList } from '../../shared/tag-list';
 import { Media } from '../../shared/media';
-import {
-  VISIBLE_PROJECTS,
-  findProject,
-  resolveProjectRelease,
-  type ProjectLearningItem,
-} from '../../data/projects';
+import { resolveProjectRelease, type ProjectLearningItem } from '../../data/projects';
 import { environment } from '../../../environments/environment';
 
 @Component({
@@ -34,6 +30,7 @@ import { environment } from '../../../environments/environment';
 export class ProjectDetail {
   readonly slug = input.required<string>();
 
+  protected readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -42,7 +39,7 @@ export class ProjectDetail {
     { initialValue: null },
   );
 
-  protected readonly project = computed(() => findProject(this.slug()));
+  protected readonly project = computed(() => this.i18n.findLocalizedProject(this.slug()));
 
   protected readonly view = computed(() => {
     const p = this.project();
@@ -50,13 +47,15 @@ export class ProjectDetail {
   });
 
   protected readonly prevProject = computed(() => {
-    const idx = VISIBLE_PROJECTS.findIndex((p) => p.slug === this.slug());
-    return idx > 0 ? VISIBLE_PROJECTS[idx - 1] : null;
+    const list = this.i18n.projects();
+    const idx = list.findIndex((p) => p.slug === this.slug());
+    return idx > 0 ? list[idx - 1] : null;
   });
 
   protected readonly nextProject = computed(() => {
-    const idx = VISIBLE_PROJECTS.findIndex((p) => p.slug === this.slug());
-    return idx >= 0 && idx < VISIBLE_PROJECTS.length - 1 ? VISIBLE_PROJECTS[idx + 1] : null;
+    const list = this.i18n.projects();
+    const idx = list.findIndex((p) => p.slug === this.slug());
+    return idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
   });
 
   protected readonly diffOpen = signal(false);
